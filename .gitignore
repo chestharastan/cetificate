@@ -1,0 +1,5 @@
+.DS_Store
+
+# Original source pictures. The page does not need them, and the certificate screenshot has a real person's name printed on it.
+templates/khmer-certificate-original.png
+mockups/desk-folder-original.png

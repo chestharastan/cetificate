@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Name template maker</title>
+<meta name="claude:search" content="A tool for making certificates in bulk. Pick a certificate template, type a list of names with one name per line, and the page draws one finished certificate for every name, ready to save as PNG files or a ZIP. Light, simple layout with a template gallery and a sheet of cards. Also called a bulk certificate generator or certificate mail merge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Khmer:wght@500;700&family=Noto+Serif+Khmer:wght@500;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap">
+<style>
+:root{
+  /* Layout: a quiet workbench. Names go in a narrow rail on the left; finished cards fill a sheet on the right. */
+  --paper:#f2f4f7;
+  --surface:#ffffff;
+  --mat:#e6e9ee;
+  --ink:#161a20;
+  --muted:#5a6472;
+  --line:#d5dae2;
+  --accent:#2247d6;
+  --font-display:"Bricolage Grotesque","Noto Sans Khmer",system-ui,sans-serif;
+  --font-body:"Instrument Sans","Noto Sans Khmer",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 72px}
+.top{display:flex;align-items:center;margin-bottom:34px}
+.brand{display:inline-flex;align-items:center;gap:9px;font:700 15px var(--font-display);text-decoration:none;border-radius:6px}
+
+h1{font:700 clamp(26px,3.6vw,38px)/1.12 var(--font-display);letter-spacing:-.01em;margin:0;text-wrap:balance}
+.lede{color:var(--muted);max-width:58ch;margin:10px 0 28px}
+
+/* Gallery */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.tile{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;transition:border-color .15s}
+.tile:hover{border-color:var(--ink)}
+.mat{background:var(--mat);padding:20px}
+.mat-in{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+canvas{display:block;height:auto;max-width:100%;border-radius:3px;box-shadow:0 1px 2px rgba(22,26,32,.14),0 8px 18px rgba(22,26,32,.10)}
+.tile-meta{display:flex;flex-direction:column;gap:1px;padding:12px 14px 13px}
+.tile-meta strong{font-weight:600;font-size:15px}
+.tile-meta span{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* Editor */
+.back{display:inline-block;font-size:14px;color:var(--muted);text-decoration:none;margin-bottom:12px;border-radius:4px}
+.back:hover{color:var(--ink)}
+.ed-head{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-bottom:16px}
+.meta{margin:0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:26px}
+.switch{display:flex;flex-wrap:wrap;gap:8px}
+.views{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.views button{font:500 14px/1.5 var(--font-body);padding:3px 14px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer}
+.views button:hover{background:var(--mat)}
+.views button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.switch a{padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:14px;text-decoration:none;transition:border-color .15s}
+.switch a:hover{border-color:var(--ink)}
+.switch a[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+
+.editor{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
+.rail{position:sticky;top:16px;display:flex;flex-direction:column;gap:10px}
+.rail label{font-weight:600;font-size:14px}
+textarea{width:100%;min-height:250px;resize:vertical;font:15px/1.65 var(--font-body);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.count{margin:0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.hint{margin:0;font-size:13px;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.btn{font:600 14px var(--font-body);padding:10px 15px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(.92)}
+.btn:disabled,.mini:disabled{opacity:.45;cursor:default}
+.status{margin:0;font-size:13px;color:var(--muted);min-height:1.5em}
+
+.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--card-min,270px),100%),1fr));gap:18px}
+.card{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card .mat{padding:16px}
+.card canvas{width:100%}
+.card figcaption{display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:14px;min-height:44px}
+.num{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.nm{flex:1;min-width:0;overflow-wrap:anywhere}
+.mini{font:600 12px var(--font-body);padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.mini:hover{border-color:var(--ink)}
+
+@media (max-width:780px){
+  .editor{grid-template-columns:1fr}
+  .rail{position:static}
+  textarea{min-height:170px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Print: only the finished cards, at their real size in millimetres. */
+#print-area{display:none}
+@media print{
+  body{background:#fff}
+  .wrap{display:none}
+  #print-area{display:block;font-size:0;line-height:0}
+  #print-area img{display:inline-block;vertical-align:top;break-inside:avoid;page-break-inside:avoid}
+}
+</style>
+<style id="page-style"></style>
+<link rel="stylesheet" href="templates/khmer-certificate-minimal-fonts.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#all" data-go="all">
+      <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="2.8" y="4.8" width="14.4" height="10.4" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6.5 10h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      Name template maker
+    </a>
+  </header>
+
+  <main>
+    <section id="gallery">
+      <h1>Pick a template, then add your names</h1>
+      <p class="lede">Every name you type gets its own card. Put one name on each line, as many as you need, and all the cards are made in one go.</p>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section id="editor" hidden>
+      <a class="back" href="#all" data-go="all">&larr; All templates</a>
+      <div class="ed-head">
+        <h1 id="ed-title"></h1>
+        <p class="meta" id="ed-meta"></p>
+      </div>
+      <div class="bar">
+        <nav class="switch" id="switch" aria-label="Switch template"></nav>
+        <div class="views" id="views" role="group" aria-label="Show each card as" hidden></div>
+      </div>
+      <div class="editor">
+        <div class="rail">
+          <label for="names">Names, one per line</label>
+          <textarea id="names" spellcheck="false" autocomplete="off" placeholder="Type or paste names here"></textarea>
+          <p class="count" id="count"></p>
+          <p class="hint" id="hint" hidden>These are example names. Replace them with your list.</p>
+          <div class="actions">
+            <button class="btn primary" id="save-all" type="button" hidden>Save all as ZIP</button>
+            <button class="btn" id="print" type="button" hidden>Print</button>
+          </div>
+          <p class="hint" id="sheet-note" hidden></p>
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+        </div>
+        <div class="sheet" id="sheet"></div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="print-area" aria-hidden="true"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="templates/khmer-certificate.js"></script>
+<script src="templates/khmer-certificate-minimal.js"></script>
+<script src="templates/khmer-certificate-award.js"></script>
+<script src="mockups/desk-folder.js"></script>
+<script>
+(function () {
+'use strict';
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
+
+const KEY = 'name-template-maker.names.v1';
+const EXAMPLE = '\u179f\u17bb\u1781 \u178a\u17b6\u179a\u17c9\u17b6\n\u1785\u17b6\u1793\u17cb \u179f\u17bb\u1797\u17b6\nAlex Morgan\nMaria Santos';   // two Khmer and two Latin example names
+const PLACEHOLDER = 'Your Name';
+const PREVIEW = 760;            // pixel width of on-screen previews; saved files use full size
+const PREVIEW_MOCKUP = 1110;    // mockups are shown larger, because the card is only part of the photo
+const VIEW_KEY = 'name-template-maker.view.v1';
+
+/* ---------- Fonts used inside the templates (each stack ends with Khmer and system fallbacks) ---------- */
+const KH = '"Noto Sans Khmer","Khmer Sangam MN","Khmer MN"';
+const F = {
+  body:    '"Instrument Sans",' + KH + ',system-ui,sans-serif',
+  serif:   '"Cormorant Garamond","Noto Serif Khmer","Khmer MN",Georgia,serif',
+  playfair:'"Playfair Display","Noto Serif Khmer","Khmer MN",Georgia,serif',
+};
+
+/* ---------- Drawing helpers ---------- */
+const LATIN = /^[\u0020-\u024f]+$/;
+const fontOf = (o, size) => ((o.style || '') + ' ' + (o.weight || 500) + ' ' + size + 'px ' + o.family).trim();
+function spacing(ctx, px) { if ('letterSpacing' in ctx) { ctx.letterSpacing = px + 'px'; return true; } return false; }
+
+/* Fixed wording that belongs to the template. */
+function label(ctx, text, x, y, o) {
+  ctx.save();
+  ctx.font = fontOf(o, o.size);
+  ctx.fillStyle = o.color;
+  ctx.textAlign = o.align || 'center';
+  ctx.textBaseline = 'middle';
+  let dx = 0;
+  if (o.spacing && spacing(ctx, o.spacing) && ctx.textAlign === 'center') dx = o.spacing / 2;
+  ctx.fillText(text, x + dx, y);
+  ctx.restore();
+}
+
+/* The person's name. Shrinks to fit maxW, so long names never run off the card. */
+function nameLine(ctx, text, x, y, o) {
+  ctx.save();
+  const t = o.upper ? text.toUpperCase() : text;
+  if (o.spacing && LATIN.test(t)) spacing(ctx, o.spacing);
+  let size = o.size;
+  ctx.font = fontOf(o, size);
+  const w = ctx.measureText(t).width;
+  if (w > o.maxW) { size = Math.max(o.size * 0.28, size * o.maxW / w); ctx.font = fontOf(o, size); }
+  ctx.fillStyle = o.color;
+  ctx.textAlign = o.align || 'center';
+  ctx.textBaseline = o.baseline || 'middle';
+  ctx.fillText(t, x, y, o.maxW);
+  ctx.restore();
+}
+
+function seal(ctx, cx, cy) {
+  ctx.save();
+  ctx.fillStyle = '#b8964f';
+  ctx.beginPath();
+  for (let i = 0; i < 48; i++) { const r = i % 2 ? 96 : 86, a = i * Math.PI / 24; ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(cx, cy, 68, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = '#fffdf7';
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const r = i % 2 ? 17 : 40, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
+  ctx.closePath(); ctx.fill();
+  ctx.restore();
+}
+
+/* ---------- Certificate supplied as a picture ----------
+   The picture (templates/khmer-certificate.js) already had one name printed on it.
+   prepare() crops it to the gold border and paints that name out; draw() then writes each new name in the same place.
+   All numbers are pixels in the original 1332 x 928 picture. */
+const CERT = {
+  sx: 60, sy: 36, sw: 1272, sh: 871,      // the part of the picture that is used
+  erase: [575, 466, 243, 47],             // where the printed name sat
+  nameX: 696, nameY: 506,                 // centre and baseline of the name
+  nameSize: 39, nameMax: 900, colour: '#275684'   // 39 matches the size of the name that was printed on the picture
+};
+const KH_BOLD = '"Noto Sans Khmer","Khmer Sangam MN","Khmer MN","Helvetica Neue",Arial,sans-serif';
+
+function prepareCertificate(img) {
+  const c = document.createElement('canvas');
+  c.width = CERT.sw; c.height = CERT.sh;
+  const x = c.getContext('2d');
+  x.drawImage(img, CERT.sx, CERT.sy, CERT.sw, CERT.sh, 0, 0, CERT.sw, CERT.sh);
+  const ex = CERT.erase[0] - CERT.sx, ey = CERT.erase[1] - CERT.sy, ew = CERT.erase[2], eh = CERT.erase[3];
+  const id = x.getImageData(ex, ey, ew, eh), d = id.data, ink = new Uint8Array(ew * eh);
+  // mark the old name's pixels, plus a one-pixel rim for their soft edges
+  for (let yy = 0; yy < eh; yy++) for (let xx = 0; xx < ew; xx++) {
+    const i = (yy * ew + xx) * 4;
+    if (Math.min(d[i], d[i + 1], d[i + 2]) >= 232) continue;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const X = xx + dx, Y = yy + dy;
+      if (X >= 0 && X < ew && Y >= 0 && Y < eh) ink[Y * ew + X] = 1;
+    }
+  }
+  // refill each marked pixel from the clean paper just above and below it, which keeps the faint watermark
+  for (let xx = 0; xx < ew; xx++) for (let yy = 0; yy < eh; yy++) {
+    if (!ink[yy * ew + xx]) continue;
+    let a = yy; while (a > 0 && ink[a * ew + xx]) a--;
+    let b = yy; while (b < eh - 1 && ink[b * ew + xx]) b++;
+    const t = (yy - a) / Math.max(1, b - a), ia = (a * ew + xx) * 4, ib = (b * ew + xx) * 4, i = (yy * ew + xx) * 4;
+    for (let k = 0; k < 3; k++) d[i + k] = Math.round(d[ia + k] + (d[ib + k] - d[ia + k]) * t);
+  }
+  x.putImageData(id, ex, ey);
+  return c;
+}
+
+/* ---------- Certificate supplied as an HTML file ----------
+   templates/khmer-certificate-minimal.js holds its wording, positions and logo, copied from that file's drawing
+   (a 1485 x 1050 box). Each line of text shrinks to fit its own width, as it did in the file. */
+const MINIMAL = (window.NTM_DATA || {})['khmer-certificate-minimal'] || { texts: [], mark: '' };
+let minimalMark;
+
+/* The award certificate (templates/khmer-certificate-award.js) keeps its drawing, the border, rule and medal,
+   as one picture without text. Its wording is a list of text lines like the minimal one. */
+const AWARD = (window.NTM_DATA || {})['khmer-certificate-award'] || { texts: [] };
+
+/* The navy band certificate uses the same wording, logo and fonts as the minimal one.
+   Only the lines listed here move, grow or change colour. */
+const NAVY_LAYOUT = {
+  organization: { x: 228, y: 122, anchor: 'start', size: 32, space: 900, fill: '#ffffff' },
+  productName:  { x: 1258, y: 120, size: 24, fill: '#ffffff' },
+  title:        { y: 300, size: 58, fill: '#163A5F' },
+  intro:        { y: 398 },
+  participant:  { y: 484, size: 54 },
+  lead:         { y: 576 },
+  course:       { y: 638 },
+  dates:        { y: 716 },
+  venue:        { y: 764 },
+  issued:       { x: 150, y: 908 },
+  place:        { x: 150, y: 947 },
+  trainerLabel: { x: 1150, y: 947 }
+};
+const NAVY_TEXTS = MINIMAL.texts.map(t => Object.assign({}, t, NAVY_LAYOUT[t.id]));
+function contain(ctx, img, x, y, w, h) {
+  const r = Math.min(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * r, ih = img.naturalHeight * r;
+  ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
+}
+function fitted(ctx, text, t) {
+  if (!text) return;
+  const font = size => t.weight + ' ' + size + 'px ' + t.family;
+  ctx.font = font(t.size);
+  const used = ctx.measureText(text).width;
+  if (t.space && used > t.space) ctx.font = font(t.size * t.space * 0.995 / used);
+  ctx.fillStyle = t.fill;
+  ctx.textAlign = t.anchor === 'start' ? 'left' : 'center';
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillText(text, t.x, t.y);
+}
+
+/* ---------- Templates ----------
+   To add one, append an object to this list:
+     id     short name for the link (letters, digits, hyphens)
+     title  what people see in the gallery
+     kind   one or two words: Badge, Certificate ...
+     mm     real size [width, height] in millimetres
+     ppm    pixels per millimetre of the saved file (canvas is mm x ppm)
+     fonts  every font the drawing uses, so it is loaded before drawing
+     draw(ctx, name, W, H)  paints the card; W and H are the canvas size in pixels
+   A template built on a picture also has:
+     image    key of its data URI in window.NTM_IMAGES (set by a file in templates/)
+     prepare  turns the loaded picture into the background kept as this.bg
+*/
+const TEMPLATES = [
+  {
+    id: 'khmer-certificate', title: 'Khmer certificate, gold border', kind: 'Certificate', mm: [297, 210], ppm: 8,
+    image: 'khmer-certificate', prepare: prepareCertificate,
+    fonts: ['700 80px ' + KH_BOLD],
+    draw(ctx, name, W, H) {
+      const m = 40, k = (W - 2 * m) / CERT.sw, top = (H - CERT.sh * k) / 2;
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
+      if (this.bg) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(this.bg, m, top, CERT.sw * k, CERT.sh * k); }
+      nameLine(ctx, name, m + (CERT.nameX - CERT.sx) * k, top + (CERT.nameY - CERT.sy) * k,
+        { family: KH_BOLD, weight: 700, size: CERT.nameSize * k, maxW: CERT.nameMax * k, color: CERT.colour, baseline: 'alphabetic' });
+    }
+  },
+  {
+    id: 'khmer-certificate-minimal', title: 'Khmer certificate, minimal', kind: 'Certificate', mm: [297, 210], ppm: 8,
+    image: 'khmer-certificate-minimal', prepare: img => img,          // the picture here is only the organisation logo
+    fonts: Array.from(new Set(MINIMAL.texts.map(t => t.weight + ' 30px ' + t.family))),
+    draw(ctx, name, W, H) {
+      ctx.save();
+      ctx.scale(W / 1485, H / 1050);
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1485, 1050);
+      ctx.strokeStyle = '#24365A'; ctx.lineWidth = 4.6; ctx.lineJoin = 'miter'; ctx.strokeRect(46, 46, 1393, 958);
+      const logo = this.bg;
+      if (logo) {
+        const r = Math.min(130 / logo.naturalWidth, 130 / logo.naturalHeight), w = logo.naturalWidth * r, h = logo.naturalHeight * r;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(logo, 677.5 + (130 - w) / 2, 71 + (130 - h) / 2, w, h);
+      }
+      ctx.save();
+      ctx.translate(1111, 213); ctx.scale(2, 2);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(12, 12, 11.95, 0, Math.PI * 2); ctx.fill();
+      if (MINIMAL.mark) { minimalMark = minimalMark || new Path2D(MINIMAL.mark); ctx.fillStyle = '#2CA01C'; ctx.fill(minimalMark); }
+      ctx.restore();
+      ctx.strokeStyle = '#536172'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(931, 895); ctx.lineTo(1297, 895); ctx.stroke();
+      for (const t of MINIMAL.texts) fitted(ctx, t.id === 'participant' ? name : t.text, t);
+      ctx.restore();
+    }
+  },
+  {
+    id: 'khmer-certificate-navy', title: 'Khmer certificate, navy band', kind: 'Certificate', mm: [297, 210], ppm: 8,
+    image: 'khmer-certificate-minimal', prepare: img => img,          // same organisation logo as the minimal one
+    fonts: Array.from(new Set(MINIMAL.texts.map(t => t.weight + ' 30px ' + t.family))),
+    draw(ctx, name, W, H) {
+      const NAVY = '#163A5F', GOLD = '#C8A24A', logo = this.bg, cx = 742.5;
+      ctx.save();
+      ctx.scale(W / 1485, H / 1050);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1485, 1050);
+      // faint logo behind the wording
+      if (logo) { ctx.globalAlpha = 0.06; contain(ctx, logo, cx - 250, 360, 500, 500); ctx.globalAlpha = 1; }
+      // navy band with a gold rule, inside a navy frame and a gold hairline
+      ctx.fillStyle = NAVY; ctx.fillRect(36, 36, 1413, 150);
+      ctx.fillStyle = GOLD; ctx.fillRect(36, 186, 1413, 5);
+      ctx.strokeStyle = NAVY; ctx.lineWidth = 3; ctx.strokeRect(36, 36, 1413, 978);
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 1.2; ctx.strokeRect(52, 207, 1381, 791);
+      // organisation logo on a white disc
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(146, 111, 58, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = GOLD; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(146, 111, 61, 0, Math.PI * 2); ctx.stroke();
+      if (logo) contain(ctx, logo, 92, 57, 108, 108);
+      // QuickBooks mark
+      ctx.save();
+      ctx.translate(1196, 87); ctx.scale(2, 2);
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(12, 12, 11.95, 0, Math.PI * 2); ctx.fill();
+      if (MINIMAL.mark) { minimalMark = minimalMark || new Path2D(MINIMAL.mark); ctx.fillStyle = '#2CA01C'; ctx.fill(minimalMark); }
+      ctx.restore();
+      // gold divider under the title and a gold line under the name
+      ctx.strokeStyle = GOLD; ctx.fillStyle = GOLD; ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(cx - 170, 342); ctx.lineTo(cx - 20, 342);
+      ctx.moveTo(cx + 20, 342); ctx.lineTo(cx + 170, 342);
+      ctx.moveTo(cx - 240, 516); ctx.lineTo(cx + 240, 516);
+      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, 334); ctx.lineTo(cx + 8, 342); ctx.lineTo(cx, 350); ctx.lineTo(cx - 8, 342); ctx.closePath(); ctx.fill();
+      // signature line
+      ctx.strokeStyle = '#536172'; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(967, 900); ctx.lineTo(1333, 900); ctx.stroke();
+      for (const t of NAVY_TEXTS) fitted(ctx, t.id === 'participant' ? name : t.text, t);
+      ctx.restore();
+    }
+  },
+  {
+    id: 'khmer-certificate-award', title: 'Khmer certificate, award medal', kind: 'Certificate', mm: [297, 210], ppm: 8,
+    image: 'khmer-certificate-award',
+    prepare(img) {                      // draw the picture once at full size, so every card reuses it
+      const c = document.createElement('canvas');
+      c.width = 2376; c.height = 1680;
+      c.getContext('2d').drawImage(img, 0, 0, 2376, 1680);
+      return c;
+    },
+    fonts: Array.from(new Set(AWARD.texts.map(t => t.weight + ' 30px ' + t.family))),
+    draw(ctx, name, W, H) {
+      ctx.save();
+      ctx.scale(W / 1485, H / 1050);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1485, 1050);
+      if (this.bg) ctx.drawImage(this.bg, 0, 0, 1485, 1050);
+      const logo = LOADED['khmer-certificate-award-logo'];
+      if (logo) contain(ctx, logo, 128, 102, 112, 112);
+      for (const t of AWARD.texts) fitted(ctx, t.id === 'participant' ? name : t.text, t);
+      ctx.restore();
+    }
+  },
+  {
+    id: 'certificate', title: 'Certificate', kind: 'Certificate', mm: [297, 210], ppm: 8,
+    fonts: ['600 100px ' + F.playfair, 'italic 600 100px ' + F.playfair, 'italic 500 60px ' + F.serif, '500 60px ' + F.serif, '500 40px ' + F.body],
+    draw(ctx, name, W, H) {
+      ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 12; ctx.strokeRect(66, 66, W - 132, H - 132);
+      ctx.strokeStyle = '#b8964f'; ctx.lineWidth = 3; ctx.strokeRect(96, 96, W - 192, H - 192);
+      label(ctx, 'CERTIFICATE', W / 2, 370, { family: F.playfair, weight: 600, size: 150, color: '#1f2a44', spacing: 26 });
+      label(ctx, 'OF APPRECIATION', W / 2, 492, { family: F.body, weight: 500, size: 44, color: '#9a7a35', spacing: 20 });
+      label(ctx, 'This certificate is proudly presented to', W / 2, 665, { family: F.serif, style: 'italic', weight: 500, size: 60, color: '#55504a' });
+      nameLine(ctx, name, W / 2, 900, { family: F.playfair, style: 'italic', weight: 600, size: 180, maxW: 1700, color: '#1f2a44', baseline: 'alphabetic' });
+      ctx.strokeStyle = '#b8964f'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(W / 2 - 680, 975); ctx.lineTo(W / 2 + 680, 975); ctx.stroke();
+      label(ctx, 'in recognition of outstanding dedication and valuable contribution', W / 2, 1072, { family: F.serif, weight: 500, size: 54, color: '#3f3a35' });
+      ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 2;
+      [[420, 900], [1476, 1956]].forEach(function (s) { ctx.beginPath(); ctx.moveTo(s[0], 1400); ctx.lineTo(s[1], 1400); ctx.stroke(); });
+      label(ctx, 'DATE', 660, 1448, { family: F.body, weight: 500, size: 30, color: '#55504a', spacing: 10 });
+      label(ctx, 'SIGNATURE', 1716, 1448, { family: F.body, weight: 500, size: 30, color: '#55504a', spacing: 10 });
+      seal(ctx, W / 2, 1350);
+    }
+  },
+];
+/* ---------- Mockups: the card shown on a sheet of paper in a photo ----------
+   To add one, put its photo in mockups/ (stored the same way as a template picture) and append an object to this list:
+     id     short name (letters, digits, hyphens)
+     title  the word on its button
+     image  key of the photo's data URI in window.NTM_IMAGES
+     quad   the four corners of the paper in the photo, in photo pixels: top-left, top-right, bottom-right, bottom-left
+     scale  the saved picture is the photo enlarged this many times
+   The paper has to be flat, with nothing lying on top of it. A mockup is offered for every template that has the paper's shape.
+*/
+const MOCKUPS = [
+  {
+    id: 'folder', title: 'Mockup', image: 'mockup-desk-folder', scale: 2,
+    quad: [[53.65, 163.97], [468.36, 43.12], [554.92, 336.81], [139.89, 459.38]]    // an A4 sheet, turned about 16 degrees
+  },
+];
+
+/* Maps the unit square onto four corners and back, so a flat card can be laid on paper seen at an angle. */
+function projection(q) {
+  const x0 = q[0][0], y0 = q[0][1], x1 = q[1][0], y1 = q[1][1], x2 = q[2][0], y2 = q[2][1], x3 = q[3][0], y3 = q[3][1];
+  const dx1 = x1 - x2, dy1 = y1 - y2, dx2 = x3 - x2, dy2 = y3 - y2, sx = x0 - x1 + x2 - x3, sy = y0 - y1 + y2 - y3;
+  const den = dx1 * dy2 - dx2 * dy1, g = (sx * dy2 - dx2 * sy) / den, h = (dx1 * sy - sx * dy1) / den;
+  const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, c = x0, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3, f = y0;
+  return {
+    to(u, v) { const k = g * u + h * v + 1; return [(a * u + b * v + c) / k, (d * u + e * v + f) / k]; },
+    // the way back, from a point in the photo to a place on the card
+    back: [e - f * h, c * h - b, b * f - c * e, f * g - d, a - c * g, c * d - a * f, d * h - e * g, b * g - a * h, a * e - b * d]
+  };
+}
+
+/* The paper's own light and shadow, read from the photo as a coarse grid of colours and later laid over the card,
+   so the card looks as if it had been in the photo all along. Each cell keeps the tone of its brighter pixels,
+   which are bare paper, and so ignores whatever was printed on the sheet. */
+function measureShade(img, quad) {
+  const W = img.naturalWidth, H = img.naturalHeight, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d', { willReadFrequently: true });
+  x.drawImage(img, 0, 0);
+  const d = x.getImageData(0, 0, W, H).data, P = projection(quad);
+  const gw = 32, gh = 23, n = 8, light = o => d[o] * 2 + d[o + 1] * 5 + d[o + 2];
+  let grid = new Float32Array(gw * gh * 3);
+  const s = [];
+  for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) {
+    s.length = 0;
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) {
+      // stay just inside the sheet, so its dark edge is not picked up
+      const p = P.to(0.012 + 0.976 * (i + (a + 0.5) / n) / gw, 0.016 + 0.968 * (j + (b + 0.5) / n) / gh);
+      s.push((Math.min(H - 1, Math.max(0, Math.floor(p[1]))) * W + Math.min(W - 1, Math.max(0, Math.floor(p[0])))) * 4);
+    }
+    s.sort((p, q) => light(p) - light(q));
+    const from = Math.floor(s.length * 0.6), to = Math.floor(s.length * 0.9), k = (j * gw + i) * 3;
+    for (let t = from; t < to; t++) for (let ch = 0; ch < 3; ch++) grid[k + ch] += d[s[t] + ch] / (to - from);
+  }
+  const sweep = function (r, pick) {
+    const out = new Float32Array(grid.length), near = [];
+    for (let j = 0; j < gh; j++) for (let i = 0; i < gw; i++) for (let ch = 0; ch < 3; ch++) {
+      near.length = 0;
+      for (let y = Math.max(0, j - r); y <= Math.min(gh - 1, j + r); y++)
+        for (let xx = Math.max(0, i - r); xx <= Math.min(gw - 1, i + r); xx++) near.push(grid[(y * gw + xx) * 3 + ch]);
+      out[(j * gw + i) * 3 + ch] = pick(near);
+    }
+    grid = out;
+  };
+  sweep(2, v => v.sort((p, q) => p - q)[v.length >> 1]);      // a cell that was mostly print takes the middle value of its neighbours
+  const mean = v => v.reduce((p, q) => p + q, 0) / v.length;
+  sweep(1, mean); sweep(1, mean);                             // then everything is smoothed
+  return { w: gw, h: gh, rgb: grid };
+}
+function prepareMockup(M, img) {
+  const q = M.quad, len = (a, b) => Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]);
+  M.ratio = (len(0, 1) + len(3, 2)) / (len(0, 3) + len(1, 2));      // width over height of the paper
+  M.shade = measureShade(img, q);
+  M.photo = img;
+}
+
+/* Load the pictures that templates and mockups are built on. One whose picture file is missing is left out. */
+const PICTURES = window.NTM_IMAGES || {};
+for (const list of [TEMPLATES, MOCKUPS]) for (let i = list.length - 1; i >= 0; i--) if (list[i].image && !PICTURES[list[i].image]) list.splice(i, 1);
+const LOADED = {};       // picture key -> loaded image
+const assetsReady = Promise.all(Object.keys(PICTURES).map(function (key) {
+  return new Promise(function (done) {
+    const img = new Image();
+    img.onload = function () { LOADED[key] = img; done(); };
+    img.onerror = done;
+    img.src = PICTURES[key];
+  });
+})).then(function () {
+  for (const T of TEMPLATES) if (T.image && LOADED[T.image]) { try { T.bg = T.prepare(LOADED[T.image]); } catch (e) {} }
+  for (const M of MOCKUPS) if (LOADED[M.image]) { try { prepareMockup(M, LOADED[M.image]); } catch (e) {} }
+});
+
+const byId = id => TEMPLATES.find(t => t.id === id) || null;
+
+/* ---------- Rendering ---------- */
+function paint(canvas, T, name, pxW) {
+  const W = T.mm[0] * T.ppm, H = T.mm[1] * T.ppm;
+  const w = Math.round(Math.min(pxW, W)), h = Math.round(w * H / W);
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(w / W, 0, 0, w / W, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  T.draw(ctx, name, W, H);
+}
+
+/* The card is laid on the photo at SS times the final size and then averaged down, which keeps fine lettering clean. */
+const SS = 2;
+const flat = document.createElement('canvas'), laid = document.createElement('canvas');
+flat.getContext('2d', { willReadFrequently: true });
+
+function paintMockup(canvas, M, T, name, pxW) {
+  const PW = M.photo.naturalWidth, PH = M.photo.naturalHeight;
+  const w = Math.round(Math.min(pxW, PW * M.scale)), h = Math.round(w * PH / PW), s = w / PW;
+  if (canvas.width !== w) canvas.width = w;
+  if (canvas.height !== h) canvas.height = h;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(M.photo, 0, 0, w, h);
+
+  // the card, drawn flat at the size it will have on the paper
+  const q = M.quad.map(p => [p[0] * s, p[1] * s]), len = (a, b) => Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]);
+  paint(flat, T, name, Math.ceil(Math.max(len(0, 1), len(3, 2)) * SS));
+  const sw = flat.width, sh = flat.height, sd = flat.getContext('2d').getImageData(0, 0, sw, sh).data;
+
+  // the part of the photo that the paper covers
+  const xs = q.map(p => p[0]), ys = q.map(p => p[1]);
+  const bx = Math.max(0, Math.floor(Math.min.apply(null, xs)) - 1), by = Math.max(0, Math.floor(Math.min.apply(null, ys)) - 1);
+  const bw = (Math.min(w, Math.ceil(Math.max.apply(null, xs)) + 1) - bx) * SS, bh = (Math.min(h, Math.ceil(Math.max.apply(null, ys)) + 1) - by) * SS;
+  if (laid.width !== bw) laid.width = bw;
+  if (laid.height !== bh) laid.height = bh;
+  const lctx = laid.getContext('2d'), out = lctx.createImageData(bw, bh), od = out.data;
+  const m = projection(q).back, gw = M.shade.w, gh = M.shade.h, gd = M.shade.rgb;
+  const pw = len(0, 1), ph = len(0, 3), soft = 1.5 * s;      // the card fades in over the paper's outermost 1.5 photo pixels, which keeps the photo's own soft edge
+
+  // for every point of that part: find its place on the card, take the card's colour there, and put the paper's shade over it
+  for (let py = 0; py < bh; py++) {
+    const Y = by + (py + 0.5) / SS;
+    for (let px = 0; px < bw; px++) {
+      const X = bx + (px + 0.5) / SS, k = m[6] * X + m[7] * Y + m[8];
+      let u = (m[0] * X + m[1] * Y + m[2]) / k, v = (m[3] * X + m[4] * Y + m[5]) / k;
+      const du = (u < 0.5 ? u : 1 - u) * pw, dv = (v < 0.5 ? v : 1 - v) * ph, cover = (du < dv ? du : dv) / soft;
+      if (cover <= 0) continue;                                           // off the paper
+      let fx = u * sw - 0.5, fy = v * sh - 0.5;
+      fx = fx < 0 ? 0 : fx > sw - 1 ? sw - 1 : fx; fy = fy < 0 ? 0 : fy > sh - 1 ? sh - 1 : fy;
+      const ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy;
+      const i00 = (iy * sw + ix) * 4, i10 = ix < sw - 1 ? i00 + 4 : i00, i01 = iy < sh - 1 ? i00 + sw * 4 : i00, i11 = i01 + i10 - i00;
+      let gx = u * gw - 0.5, gy = v * gh - 0.5;
+      gx = gx < 0 ? 0 : gx > gw - 1 ? gw - 1 : gx; gy = gy < 0 ? 0 : gy > gh - 1 ? gh - 1 : gy;
+      const jx = gx | 0, jy = gy | 0, ux = gx - jx, uy = gy - jy;
+      const j00 = (jy * gw + jx) * 3, j10 = jx < gw - 1 ? j00 + 3 : j00, j01 = jy < gh - 1 ? j00 + gw * 3 : j00, j11 = j01 + j10 - j00;
+      const o = (py * bw + px) * 4;
+      for (let ch = 0; ch < 3; ch++) {
+        const ink = (sd[i00 + ch] * (1 - tx) + sd[i10 + ch] * tx) * (1 - ty) + (sd[i01 + ch] * (1 - tx) + sd[i11 + ch] * tx) * ty;
+        const lit = (gd[j00 + ch] * (1 - ux) + gd[j10 + ch] * ux) * (1 - uy) + (gd[j01 + ch] * (1 - ux) + gd[j11 + ch] * ux) * uy;
+        od[o + ch] = ink * lit / 255;
+      }
+      od[o + 3] = cover < 1 ? cover * 255 : 255;
+    }
+  }
+  lctx.putImageData(out, 0, 0);
+  ctx.drawImage(laid, bx, by, bw / SS, bh / SS);
+}
+
+/* A mockup can show a template once its photo is loaded, if the template has the shape of its paper. */
+const fits = (M, T) => !!M.shade && Math.abs(T.mm[0] / T.mm[1] / M.ratio - 1) < 0.04;
+let view = 'card';       // 'card', or the id of the mockup the cards are shown in
+const mockupFor = T => MOCKUPS.find(M => M.id === view && fits(M, T)) || null;
+function render(canvas, T, M, name, pxW) { if (M) paintMockup(canvas, M, T, name, pxW); else paint(canvas, T, name, pxW); }
+
+const off = document.createElement('canvas');
+function renderBlob(T, name, M) {
+  render(off, T, M || null, name, Infinity);
+  return new Promise(function (res, rej) {
+    off.toBlob(function (b) { b ? res(b) : rej(new Error('render failed')); }, 'image/png');
+  });
+}
+
+/* Resolves true when a font had to be fetched, so the caller knows to draw again. */
+async function ensureFonts(list, text) {
+  await assetsReady;
+  if (!document.fonts || !document.fonts.load) return false;
+  const sample = text + ' ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz';
+  let need;
+  try { need = list.filter(f => !document.fonts.check(f, sample)); } catch (e) { need = list; }
+  if (!need.length) return Promise.resolve(false);
+  return Promise.allSettled(need.map(f => document.fonts.load(f, sample))).then(() => true);
+}
+
+/* How many cards fit on one A4 sheet at real size (8 mm margins, 4 mm between cards). */
+function sheetLayout(T) {
+  const w = T.mm[0], h = T.mm[1];
+  if (w >= 290 || h >= 290) return { orient: w > h ? 'landscape' : 'portrait', margin: 0, gap: 0, per: 1, full: true };
+  const M = 8, G = 4;
+  const fit = (pw, ph) => Math.floor((pw - 2 * M) / (w + G)) * Math.floor((ph - 2 * M) / (h + G));
+  const p = fit(210, 297), l = fit(297, 210);
+  return l > p ? { orient: 'landscape', margin: M, gap: G, per: l } : { orient: 'portrait', margin: M, gap: G, per: p };
+}
+
+/* ---------- State ---------- */
+const ta = $('names');
+let current = null;      // template open in the editor, or null for the gallery
+let shown;               // key of the view on screen
+let tick = 0;            // guards late font loads from repainting a stale view
+let working = false;
+let saver = null;        // (filename, blob) => Promise, once saving is possible here
+const hosted = !!(window.claude && typeof window.claude.use === 'function');
+const canPrint = !hosted;
+
+const names = () => ta.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+const setStatus = t => { $('status').textContent = t; };
+
+/* ---------- Gallery ---------- */
+function buildGallery() {
+  const frag = document.createDocumentFragment();
+  for (const T of TEMPLATES) {
+    const a = el('a', 'tile'); a.href = '#' + T.id; a.dataset.go = T.id;
+    const mat = el('div', 'mat'), inner = el('div', 'mat-in'), c = el('canvas');
+    c.style.width = Math.min(100, (T.mm[0] / T.mm[1]) / (4 / 3) * 100).toFixed(2) + '%';
+    c.setAttribute('role', 'img'); c.setAttribute('aria-label', T.title + ' preview');
+    inner.append(c); mat.append(inner);
+    const meta = el('div', 'tile-meta'), s = el('strong'), m = el('span');
+    s.textContent = T.title;
+    m.textContent = T.kind + ' \u00b7 ' + T.mm[0] + ' \u00d7 ' + T.mm[1] + ' mm';
+    meta.append(s, m); a.append(mat, meta); frag.append(a);
+    T.tile = c;
+  }
+  $('tiles').append(frag);
+
+  const sw = $('switch');
+  for (const T of TEMPLATES) {
+    const a = el('a'); a.href = '#' + T.id; a.dataset.go = T.id; a.textContent = T.title;
+    sw.append(a);
+  }
+  for (const v of [{ id: 'card', title: 'Card' }].concat(MOCKUPS)) {
+    const b = el('button'); b.type = 'button'; b.dataset.view = v.id; b.textContent = v.title;
+    $('views').append(b);
+  }
+}
+function drawTiles() {
+  const sample = names()[0] || PLACEHOLDER;
+  for (const T of TEMPLATES) paint(T.tile, T, sample, PREVIEW);
+}
+function refreshGallery() {
+  const my = ++tick;
+  drawTiles();
+  ensureFonts(TEMPLATES.flatMap(t => t.fonts), names()[0] || PLACEHOLDER)
+    .then(again => { if (again && my === tick && !current) drawTiles(); });
+}
+
+/* ---------- Editor ---------- */
+function makeCard() {
+  const fig = el('figure', 'card'), mat = el('div', 'mat'), c = el('canvas');
+  c.setAttribute('role', 'img'); mat.append(c);
+  const cap = el('figcaption'), num = el('span', 'num'), nm = el('span', 'nm'), b = el('button', 'mini');
+  b.type = 'button'; b.textContent = 'Save PNG';
+  cap.append(num, nm, b); fig.append(mat, cap);
+  return fig;
+}
+let waiting = [];        // previews still to be drawn; a long list is drawn a few at a time, so the page never freezes
+function drawWaiting() {
+  const t0 = performance.now();
+  while (waiting.length && performance.now() - t0 < 40) waiting.shift()();
+  if (waiting.length) setTimeout(drawWaiting, 0);
+}
+/* A preview is drawn again only when what it shows has changed, or when redraw is true (new fonts or pictures arrived). */
+function drawSheet(redraw) {
+  const T = current; if (!T) return;
+  const M = mockupFor(T);
+  const real = names(), list = real.length ? real : [PLACEHOLDER];
+  const sheet = $('sheet');
+  while (sheet.children.length > list.length) sheet.lastChild.remove();
+  while (sheet.children.length < list.length) sheet.append(makeCard());
+  waiting = [];
+  list.forEach(function (name, i) {
+    const fig = sheet.children[i], c = fig.querySelector('canvas'), b = fig.querySelector('button');
+    const shows = (M ? M.id : 'card') + '\n' + T.id + '\n' + name;
+    if (redraw || c.shows !== shows) {
+      c.shows = null;
+      waiting.push(function () { render(c, T, M, name, M ? PREVIEW_MOCKUP : PREVIEW); c.shows = shows; });
+    }
+    c.setAttribute('aria-label', T.title + ' for ' + name + (M ? ', shown in a photo' : ''));
+    fig.querySelector('.num').textContent = String(i + 1).padStart(2, '0');
+    fig.querySelector('.nm').textContent = real.length ? name : 'Preview';
+    b.id = 'save-' + i; b.dataset.i = i;
+    b.hidden = !saver || !real.length;
+    b.disabled = working;
+  });
+  const n = real.length;
+  $('count').textContent = n === 0 ? 'No names yet. Type one per line.' : n === 1 ? '1 name, 1 card' : n + ' names, ' + n + ' cards';
+  $('hint').hidden = ta.value !== EXAMPLE;
+  $('save-all').hidden = !saver || typeof JSZip === 'undefined';
+  $('print').hidden = !canPrint || !!M;
+  $('save-all').disabled = $('print').disabled = working || !n;
+  drawWaiting();
+}
+function refreshEditor() {
+  const T = current; if (!T) return;
+  const my = ++tick;
+  drawSheet();
+  ensureFonts(T.fonts, ta.value).then(again => { if (again && my === tick && current === T) drawSheet(true); });
+}
+function openEditor(T) {
+  const lay = sheetLayout(T);
+  $('ed-title').textContent = T.title;
+  $('ed-meta').textContent = T.kind + ' \u00b7 ' + T.mm[0] + ' \u00d7 ' + T.mm[1] + ' mm';
+  for (const a of $('switch').children) a.setAttribute('aria-current', a.dataset.go === T.id ? 'true' : 'false');
+  $('sheet-note').textContent = 'Print lays out ' + (lay.per === 1 ? 'one card' : lay.per + ' cards') + ' per A4 sheet at real size.';
+  syncView(T);
+  setStatus('');
+  refreshEditor();
+}
+/* The Card / Mockup buttons, and the parts of the editor that differ between the two. */
+function syncView(T) {
+  const M = mockupFor(T);
+  for (const b of $('views').children) {
+    const m = MOCKUPS.find(x => x.id === b.dataset.view);
+    b.hidden = !!m && !fits(m, T);
+    b.setAttribute('aria-pressed', b.dataset.view === (M ? M.id : 'card') ? 'true' : 'false');
+  }
+  $('views').hidden = !MOCKUPS.some(m => fits(m, T));
+  $('sheet').style.setProperty('--card-min', M ? '460px' : T.mm[0] >= 190 ? '340px' : '270px');
+  $('sheet-note').hidden = !canPrint || !!M;
+}
+function setView(v) {
+  if (working || v === view) return;
+  view = v;
+  try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
+  remember();
+  if (current) { syncView(current); setStatus(''); refreshEditor(); }
+}
+
+/* ---------- Views ---------- */
+function show(id) {
+  const T = byId(id), key = T ? T.id : 'all';
+  if (key === shown) return;
+  shown = key; current = T;
+  $('gallery').hidden = !!T;
+  $('editor').hidden = !T;
+  if (T) openEditor(T); else refreshGallery();
+  window.scrollTo(0, 0);
+}
+function go(id) {
+  show(id);
+  try { if (location.hash !== '#' + id) location.hash = id; } catch (e) {}
+}
+
+/* ---------- Output ---------- */
+function fileName(i, name, tail) {
+  const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'card';
+  return String(i + 1).padStart(2, '0') + '-' + safe + (tail || '') + '.png';
+}
+function anchorSave(filename, blob) {
+  const url = URL.createObjectURL(blob), a = el('a');
+  a.href = url; a.download = filename;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+  return Promise.resolve();
+}
+function setWorking(on) { working = on; drawSheet(); }
+function saveFailed(e) { setStatus(e && e.code === 'declined' ? '' : 'The file could not be saved. Try again.'); }
+
+async function saveOne(i) {
+  const T = current, list = names();
+  if (!T || !saver || working || !list[i]) return;
+  const M = mockupFor(T);
+  setWorking(true);
+  try {
+    await ensureFonts(T.fonts, ta.value);
+    await saver(fileName(i, list[i], M && '-mockup'), await renderBlob(T, list[i], M));
+    setStatus('Saved the ' + (M ? 'mockup' : 'card') + ' for ' + list[i] + '.');
+  } catch (e) { saveFailed(e); }
+  setWorking(false);
+}
+async function saveAll() {
+  const T = current, list = names();
+  if (!T || !saver || working || !list.length || typeof JSZip === 'undefined') return;
+  const M = mockupFor(T), what = M ? 'mockup' : 'card';
+  setWorking(true);
+  try {
+    await ensureFonts(T.fonts, ta.value);
+    const zip = new JSZip();
+    for (let i = 0; i < list.length; i++) {
+      setStatus('Drawing ' + what + ' ' + (i + 1) + ' of ' + list.length + '\u2026');
+      zip.file(fileName(i, list[i], M && '-mockup'), await renderBlob(T, list[i], M));
+    }
+    setStatus('Packing the ZIP\u2026');
+    const blob = await zip.generateAsync({ type: 'blob' });
+    await saver(T.id + '-' + list.length + '-' + what + 's.zip', blob);
+    setStatus('Saved ' + list.length + ' ' + what + (list.length === 1 ? '' : 's') + ' as a ZIP.');
+  } catch (e) { saveFailed(e); }
+  setWorking(false);
+}
+async function printAll() {
+  const T = current, list = names();
+  if (!T || working || !list.length) return;
+  setWorking(true);
+  const area = $('print-area'), lay = sheetLayout(T), urls = [];
+  try {
+    await ensureFonts(T.fonts, ta.value);
+    area.replaceChildren();
+    $('page-style').textContent = '@page{size:A4 ' + lay.orient + ';margin:' + lay.margin + 'mm}';
+    for (let i = 0; i < list.length; i++) {
+      setStatus('Drawing card ' + (i + 1) + ' of ' + list.length + '\u2026');
+      const url = URL.createObjectURL(await renderBlob(T, list[i]));
+      urls.push(url);
+      const img = new Image();
+      img.alt = list[i];
+      if (lay.full) {
+        // a hair under the page so rounding never pushes a card onto a blank sheet
+        img.style.cssText = 'display:block;width:' + (T.mm[0] - 0.6) + 'mm;height:auto;margin:0 auto;' + (i < list.length - 1 ? 'break-after:page;page-break-after:always' : '');
+      } else {
+        img.style.cssText = 'width:' + T.mm[0] + 'mm;height:' + T.mm[1] + 'mm;margin:0 ' + lay.gap + 'mm ' + lay.gap + 'mm 0;outline:0.2mm solid #b9bec7';
+      }
+      img.src = url;
+      area.append(img);
+      if (img.decode) await img.decode().catch(() => {});
+    }
+    setStatus('');
+    const done = () => { urls.forEach(u => URL.revokeObjectURL(u)); area.replaceChildren(); removeEventListener('afterprint', done); };
+    addEventListener('afterprint', done);
+    window.print();
+  } catch (e) {
+    urls.forEach(u => URL.revokeObjectURL(u)); area.replaceChildren();
+    setStatus('The cards could not be prepared for printing. Try again.');
+  }
+  setWorking(false);
+}
+
+/* ---------- Boot ---------- */
+function remember() {
+  try { localStorage.setItem(KEY, ta.value); } catch (e) {}
+  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ names: ta.value, view: view })); } catch (e) {}
+}
+function start(d) {
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  ta.value = d && typeof d.names === 'string' ? d.names : saved !== null ? saved : EXAMPLE;
+  try { view = (d && typeof d.view === 'string' ? d.view : localStorage.getItem(VIEW_KEY)) || 'card'; } catch (e) {}
+
+  buildGallery();
+
+  let timer;
+  ta.addEventListener('input', function () { remember(); clearTimeout(timer); timer = setTimeout(refreshEditor, 140); });
+  document.addEventListener('click', function (e) {
+    const a = e.target.closest && e.target.closest('[data-go]');
+    if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); go(a.dataset.go); }
+  });
+  $('sheet').addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('.mini');
+    if (b) saveOne(Number(b.dataset.i));
+  });
+  $('views').addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('button');
+    if (b) setView(b.dataset.view);
+  });
+  $('save-all').addEventListener('click', saveAll);
+  $('print').addEventListener('click', printAll);
+  addEventListener('hashchange', () => show(location.hash.slice(1)));
+
+  if (hosted) {
+    window.claude.use('downloads').then(function (d) {
+      if (!d) return;
+      saver = (filename, data) => d.save({ filename: filename, data: data });
+      drawSheet();
+    }).catch(() => {});
+  } else {
+    saver = anchorSave;
+  }
+
+  remember();
+  show(location.hash.slice(1));
+  assetsReady.then(function () { if (current) { syncView(current); drawSheet(true); } else drawTiles(); });
+}
+
+if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);
+else start((window.claude && window.claude.hot && window.claude.hot.data) || {});
+})();
+</script>
+</body>
+</html>
