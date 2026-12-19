@@ -25,6 +25,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--font-body);-webkit-font-smoothing:antialiased}
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -91,6 +92,30 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
   .editor{grid-template-columns:1fr}
   .rail{position:static}
   textarea{min-height:170px}
+}
+/* Phones: one column, the template buttons become one row you swipe sideways, and controls are finger-sized. */
+@media (max-width:560px){
+  .wrap{padding:14px 14px 56px}
+  .top{margin-bottom:20px}
+  h1{font-size:23px}
+  .lede{font-size:15px;margin:8px 0 20px}
+  .tiles{gap:14px}
+  .mat{padding:14px}
+  .back{padding:8px 0;margin-bottom:4px}
+  .ed-head{margin-bottom:12px}
+  .bar{gap:10px;margin-bottom:18px}
+  .switch{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 28px);margin:0 -14px;padding:5px 14px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .switch::-webkit-scrollbar{display:none}
+  .switch a{flex:none;white-space:nowrap;padding:9px 15px;scroll-snap-align:center}
+  .views{display:flex;width:100%}
+  .views button{flex:1;padding:8px 14px}
+  .editor{gap:20px}
+  textarea{min-height:132px;font-size:16px}   /* 16px stops an iPhone zooming the page when the box is tapped */
+  .actions .btn{flex:1;padding:13px 14px;font-size:15px}
+  .sheet{gap:14px}
+  .card .mat{padding:10px}
+  .card figcaption{padding:8px 10px}
+  .mini{padding:9px 12px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -755,6 +780,9 @@ function openEditor(T) {
   $('ed-title').textContent = T.title;
   $('ed-meta').textContent = T.kind + ' \u00b7 ' + T.mm[0] + ' \u00d7 ' + T.mm[1] + ' mm';
   for (const a of $('switch').children) a.setAttribute('aria-current', a.dataset.go === T.id ? 'true' : 'false');
+  // on a phone the template buttons are one sideways row: bring the open template's button into the middle
+  const sw = $('switch'), cur = sw.querySelector('[aria-current="true"]');
+  if (cur) sw.scrollLeft += cur.getBoundingClientRect().left - sw.getBoundingClientRect().left - (sw.clientWidth - cur.offsetWidth) / 2;
   $('sheet-note').textContent = 'Print lays out ' + (lay.per === 1 ? 'one card' : lay.per + ' cards') + ' per A4 sheet at real size.';
   syncView(T);
   setStatus('');
