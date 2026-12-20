@@ -7,7 +7,8 @@
 <meta name="claude:search" content="A tool for making certificates in bulk. Pick a certificate template, type a list of names with one name per line, and the page draws one finished certificate for every name, ready to save as PNG files or a ZIP. Light, simple layout with a template gallery and a sheet of cards. Also called a bulk certificate generator or certificate mail merge.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Khmer:wght@500;700&family=Noto+Serif+Khmer:wght@500;600&family=Playfair+Display:ital,wght@0,600;1,600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Instrument+Sans:wght@400;500;600&family=Noto+Sans+Khmer:wght@400;500;700&family=Moul&family=Battambang:wght@400;700&family=Nunito+Sans:wght@400;600;700&family=Playfair+Display:wght@700&family=Siemreap&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Moulpali&family=Koulen&family=Bokor&family=Angkor&family=Dangrek&family=Bayon&family=Chenla&family=Odor+Mean+Chey&family=Preahvihear&family=Kdam+Thmor+Pro&family=Konkhmer+Sleokchher&family=Hanuman:wght@400;700&family=Suwannaphum:wght@400;700&family=Content:wght@400;700&family=Kantumruy+Pro:wght@400;700&family=Nokora:wght@400;700&family=Khmer&family=Freehand&family=Fasthand&family=Taprom&family=Metal&display=swap">
 <style>
 :root{
   /* Layout: a quiet workbench. Names go in a narrow rail on the left; finished cards fill a sheet on the right. */
@@ -30,17 +31,20 @@ body{background:var(--paper);color:var(--ink);font:16px/1.5 var(--font-body);-we
 a{color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-.wrap{max-width:1180px;margin:0 auto;padding:22px 20px 72px}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 20px 72px}
 .top{display:flex;align-items:center;margin-bottom:34px}
 .brand{display:inline-flex;align-items:center;gap:9px;font:700 15px var(--font-display);text-decoration:none;border-radius:6px}
 
 h1{font:700 clamp(26px,3.6vw,38px)/1.12 var(--font-display);letter-spacing:-.01em;margin:0;text-wrap:balance}
-.lede{color:var(--muted);max-width:58ch;margin:10px 0 28px}
 
 /* Gallery */
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
-.tile{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;text-decoration:none;transition:border-color .15s}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:28px}
+.tile{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;transition:border-color .15s}
 .tile:hover{border-color:var(--ink)}
+.tile-open{display:flex;flex-direction:column;flex:1;text-decoration:none}
+.tile-open:focus-visible{outline-offset:-2px}
+.tile-acts{display:flex;gap:8px;padding:0 14px 14px}
+.tile-acts .btn{flex:1;padding:9px 10px;text-align:center;text-decoration:none}
 .mat{background:var(--mat);padding:20px}
 .mat-in{aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
 canvas{display:block;height:auto;max-width:100%;border-radius:3px;box-shadow:0 1px 2px rgba(22,26,32,.14),0 8px 18px rgba(22,26,32,.10)}
@@ -51,71 +55,156 @@ canvas{display:block;height:auto;max-width:100%;border-radius:3px;box-shadow:0 1
 /* Editor */
 .back{display:inline-block;font-size:14px;color:var(--muted);text-decoration:none;margin-bottom:12px;border-radius:4px}
 .back:hover{color:var(--ink)}
-.ed-head{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap;margin-bottom:16px}
+.ed-top{display:flex;align-items:center;justify-content:space-between;gap:14px 24px;flex-wrap:wrap;margin-bottom:16px}
+.ed-head{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+.ed-bar{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .meta{margin:0;color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
-.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:26px}
-.switch{display:flex;flex-wrap:wrap;gap:8px}
-.views{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+.switches{display:flex;flex-wrap:wrap;gap:0 10px}
+.views{display:flex;width:fit-content;gap:2px;margin-bottom:26px;padding:3px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
 .views button{font:500 14px/1.5 var(--font-body);padding:3px 14px;border:0;border-radius:999px;background:none;color:var(--ink);cursor:pointer}
 .views button:hover{background:var(--mat)}
 .views button[aria-pressed="true"]{background:var(--ink);color:#fff}
-.switch a{padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:14px;text-decoration:none;transition:border-color .15s}
-.switch a:hover{border-color:var(--ink)}
-.switch a[aria-current="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.views svg{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-1.5px;fill:currentColor}
 
-.editor{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;align-items:start}
+.editor{display:grid;grid-template-columns:320px minmax(0,1fr);gap:24px;align-items:start}
 .rail{position:sticky;top:16px;display:flex;flex-direction:column;gap:10px}
 .rail label{font-weight:600;font-size:14px}
-textarea{width:100%;min-height:250px;resize:vertical;font:15px/1.65 var(--font-body);padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+/* the single names box */
+.rail-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:14px}
+.rail-tools{display:flex;align-items:baseline;gap:12px}
+.textbtn{font:500 13px var(--font-body);padding:2px 0;border:0;background:none;color:var(--accent);cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.textbtn:disabled{opacity:.45;cursor:default;text-decoration:none}
+.names-box{display:flex;flex-direction:column;gap:8px}
+textarea{width:100%;min-height:210px;resize:vertical;font:15px/1.6 var(--font-body);padding:12px 14px;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);transition:border-color .15s}
 textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
 .count{margin:0;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
 .hint{margin:0;font-size:13px;color:var(--muted)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+#names-format .hint + .hint{margin-top:12px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-left:auto}
 .btn{font:600 14px var(--font-body);padding:10px 15px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .btn:hover{border-color:var(--ink)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.primary:hover{filter:brightness(.92)}
 .btn:disabled,.mini:disabled{opacity:.45;cursor:default}
-.status{margin:0;font-size:13px;color:var(--muted);min-height:1.5em}
+.status{margin:0 0 0 auto;font-size:13px;color:var(--muted);min-height:1.5em;text-align:right}
 
-.sheet{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(var(--card-min,270px),100%),1fr));gap:18px}
-.card{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.card .mat{padding:16px}
+.sheet{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}      /* Grid: two columns */
+.sheet.list{grid-template-columns:minmax(0,1fr)}      /* List: one column */
+.card{container-type:inline-size;margin:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card .mat{padding:12px}
 .card canvas{width:100%}
 .card figcaption{display:flex;align-items:center;gap:10px;padding:9px 12px;font-size:14px;min-height:44px}
 .num{color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .nm{flex:1;min-width:0;overflow-wrap:anywhere}
 .mini{font:600 12px var(--font-body);padding:5px 10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
 .mini:hover{border-color:var(--ink)}
+@container (max-width:300px){      /* a narrow card: the button goes under the name */
+  .card figcaption{flex-wrap:wrap;gap:7px 8px}
+  .nm{flex-basis:calc(100% - 30px)}
+  .mini{flex:1}
+}
+
+/* Edit template: two rows of tools on top (add and undo, then the selected item), then one large card with a frame over each part */
+.designer{display:flex;flex-direction:column;gap:12px;min-width:0}
+.tools{position:sticky;top:0;z-index:20;display:flex;flex-direction:column;gap:8px;padding:10px 0;background:var(--paper)}
+.tool-row{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 12px}
+.field{display:flex;flex-direction:column;gap:4px;flex:1 1 200px;min-width:0}
+.field label{font-size:13px;font-weight:600}
+.field input{width:100%;font:16px/1.4 var(--font-body);padding:9px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}
+.field input:disabled{background:var(--mat);color:var(--muted)}
+.field input:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.tool-btns{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tool-btns .btn{padding:9px 12px}
+.tool-btns .btn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tool-btns select.btn{max-width:150px;padding:9px 6px;font-weight:500}
+.swatch{display:inline-flex;align-items:center;gap:7px;padding:6px 10px!important}
+.swatch input{width:26px;height:24px;padding:0;border:0;background:none;cursor:pointer}
+.swatch.off{opacity:.45;cursor:default}
+.stage-wrap{overflow:auto;background:var(--mat);border:1px solid var(--line);border-radius:10px;padding:16px}
+.stage{position:relative}
+.stage canvas{width:100%}
+.overlay{position:absolute;inset:0}
+.h{position:absolute;margin:0;padding:0;border:1.5px solid transparent;border-radius:3px;background:none;cursor:move;touch-action:none;-webkit-tap-highlight-color:transparent}
+.h:hover{border-color:rgba(34,71,214,.4)}
+.h.on{border-color:var(--accent);background:rgba(34,71,214,.06)}
+.guide{position:absolute;top:0;bottom:0;left:50%;z-index:999;border-left:1px dashed #d6336c;pointer-events:none}
+.grip{position:absolute;z-index:950;width:12px;height:12px;margin:-6px 0 0 -6px;border:1.5px solid var(--accent);border-radius:50%;background:#fff;touch-action:none}
+.grip[data-grip="nw"],.grip[data-grip="se"]{cursor:nwse-resize}
+.grip[data-grip="ne"],.grip[data-grip="sw"]{cursor:nesw-resize}
+@media (pointer:coarse){.grip{width:20px;height:20px;margin:-10px 0 0 -10px}}
+/* typing on the card: the letters of this box are invisible, the card underneath shows them */
+.inline{position:absolute;z-index:960;margin:0;border:0;border-radius:2px;background:none;color:transparent;caret-color:var(--accent);outline:1.5px solid var(--accent)}
+.inline::selection{background:rgba(34,71,214,.22);color:transparent}
 
 @media (max-width:780px){
   .editor{grid-template-columns:1fr}
   .rail{position:static}
+  .editor.designing .rail,#editor:has(.designing) .actions{display:none}      /* while the design is edited, the whole screen is for the card */
   textarea{min-height:170px}
 }
-/* Phones: one column, the template buttons become one row you swipe sideways, and controls are finger-sized. */
+/* Phones: one column with finger-sized controls. */
 @media (max-width:560px){
   .wrap{padding:14px 14px 56px}
   .top{margin-bottom:20px}
   h1{font-size:23px}
-  .lede{font-size:15px;margin:8px 0 20px}
-  .tiles{gap:14px}
+  .tiles{gap:14px;margin-top:20px}
+  .tile-acts .btn{padding:12px 10px}
   .mat{padding:14px}
   .back{padding:8px 0;margin-bottom:4px}
-  .ed-head{margin-bottom:12px}
-  .bar{gap:10px;margin-bottom:18px}
-  .switch{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 28px);margin:0 -14px;padding:5px 14px;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-  .switch::-webkit-scrollbar{display:none}
-  .switch a{flex:none;white-space:nowrap;padding:9px 15px;scroll-snap-align:center}
-  .views{display:flex;width:100%}
-  .views button{flex:1;padding:8px 14px}
-  .editor{gap:20px}
+  .ed-top{margin-bottom:14px}
+  .actions{width:100%}
+  .ed-bar{flex-direction:column;gap:0}
+  .status{margin-left:0;text-align:left;min-height:0}
+  .status:not(:empty){margin-bottom:10px}
+  .switches{width:100%;gap:0 8px}
+  .views{flex:1;margin-bottom:10px}
+  .views button{flex:1;padding:8px 6px;white-space:nowrap}
+  #provinces{flex-basis:100%}      /* a row of its own */
+  .editor{gap:20px;margin-top:8px}
   textarea{min-height:132px;font-size:16px}   /* 16px stops an iPhone zooming the page when the box is tapped */
-  .actions .btn{flex:1;padding:13px 14px;font-size:15px}
+  .actions .btn{flex:1 1 auto;padding:13px 11px;font-size:15px;white-space:nowrap}      /* side by side where they fit; on the narrowest phones the blue one gets a row of its own */
   .sheet{gap:14px}
   .card .mat{padding:10px}
   .card figcaption{padding:8px 10px}
   .mini{padding:9px 12px;font-size:13px}
+}
+/* Edit template on a phone, upright or sideways. Each group of tools is one row to swipe. Only the selected item's tools stay on
+   screen while scrolling, so the certificate is never covered. The whole certificate is shown until "Zoom in" is pressed. */
+.zoom{display:none}
+@media (max-width:560px),(max-height:500px){
+  .editor.designing{grid-template-columns:minmax(0,1fr)}
+  .editor.designing .rail,#editor:has(.designing) .actions{display:none}
+  .designer{gap:8px}
+  .tools{display:contents}
+  .tool-row{flex-wrap:nowrap;justify-content:flex-start}
+  .tool-btns{flex-wrap:nowrap;min-width:0;overflow-x:auto;margin:-4px;padding:4px;scrollbar-width:none}
+  .tool-btns::-webkit-scrollbar{display:none}
+  .tool-btns .btn{flex:1 0 auto;padding:11px 8px;white-space:nowrap}
+  .tool-btns select.btn{font-size:16px;max-width:130px}      /* 16px stops an iPhone zooming the page when it is tapped */
+  .tool-row + .tool-row{position:sticky;top:0;z-index:20;padding:8px 0;background:var(--paper)}
+  .tool-row + .tool-row .btn{flex:none;padding:11px 12px}
+  #done-design{position:sticky;right:0;box-shadow:-6px 0 0 var(--paper)}
+  .stage-wrap{padding:10px}
+  .stage{margin:0 auto;max-width:calc((100vh - 110px) * 1.414)}      /* never taller than a phone held sideways */
+  .stage-wrap:not(.zoomed) .h::after{content:"";position:absolute;inset:-6px}      /* lines are small here, so a near miss still counts */
+  .stage-wrap.zoomed .stage{width:max(700px,100%);max-width:none}
+  .zoom{display:block;width:100%;padding:12px}
+}
+@media (max-width:560px){
+  .tool-row{flex-direction:column;align-items:stretch}
+  .tool-row .field{flex:none}
+}
+/* Fingers, on any size of screen */
+@media (pointer:coarse){
+  .brand,.back{padding:11px 0}
+  .brand{margin:-11px 0}
+  .back{margin:-11px 0 1px}
+  .textbtn{padding:12px 10px;margin:-12px -10px}
+  .views button{padding-top:9px;padding-bottom:9px}
+  .btn,.tile-acts .btn{padding-top:12px;padding-bottom:12px}
+  .mini{padding:11px 12px;font-size:13px}
+  .swatch{padding-top:8px!important;padding-bottom:8px!important}
+  .swatch input{width:30px;height:27px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
@@ -143,34 +232,102 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
   <main>
     <section id="gallery">
       <h1>Pick a template, then add your names</h1>
-      <p class="lede">Every name you type gets its own card. Put one name on each line, as many as you need, and all the cards are made in one go.</p>
       <div class="tiles" id="tiles"></div>
     </section>
 
     <section id="editor" hidden>
       <a class="back" href="#all" data-go="all">&larr; All templates</a>
-      <div class="ed-head">
-        <h1 id="ed-title"></h1>
-        <p class="meta" id="ed-meta"></p>
+      <div class="ed-top">
+        <div class="ed-head">
+          <h1 id="ed-title"></h1>
+          <p class="meta" id="ed-meta"></p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="edit-design" type="button">Edit template</button>
+          <button class="btn" id="print" type="button" hidden>Print</button>
+          <button class="btn primary" id="save-all" type="button" hidden>Save all as ZIP</button>
+        </div>
       </div>
-      <div class="bar">
-        <nav class="switch" id="switch" aria-label="Switch template"></nav>
-        <div class="views" id="views" role="group" aria-label="Show each card as" hidden></div>
-      </div>
-      <div class="editor">
-        <div class="rail">
-          <label for="names">Names, one per line</label>
-          <textarea id="names" spellcheck="false" autocomplete="off" placeholder="Type or paste names here"></textarea>
-          <p class="count" id="count"></p>
-          <p class="hint" id="hint" hidden>These are example names. Replace them with your list.</p>
-          <div class="actions">
-            <button class="btn primary" id="save-all" type="button" hidden>Save all as ZIP</button>
-            <button class="btn" id="print" type="button" hidden>Print</button>
+      <div class="ed-bar">
+        <div class="switches">
+          <div class="views" id="views" role="group" aria-label="Show each card as" hidden></div>
+          <div class="views" id="layouts" role="group" aria-label="Arrange the cards as">
+            <button type="button" data-layout="grid" title="Two columns"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 0h5.5v5.5H0zM7.5 0H13v5.5H7.5zM0 7.5h5.5V13H0zM7.5 7.5H13V13H7.5z"/></svg>Grid</button>
+            <button type="button" data-layout="list" title="One column"><svg viewBox="0 0 13 13" aria-hidden="true"><path d="M0 0h13v5.5H0zM0 7.5h13V13H0z"/></svg>List</button>
           </div>
-          <p class="hint" id="sheet-note" hidden></p>
-          <p class="status" id="status" role="status" aria-live="polite"></p>
+          <div class="views" id="provinces" role="group" aria-label="Province written on the certificate" hidden></div>
+        </div>
+        <p class="status" id="status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="editor" id="workbench">
+        <div class="rail">
+          <div class="rail-head">
+            <label for="names" id="names-title">Names</label>
+            <div class="rail-tools">
+              <button class="textbtn" id="clear-names" type="button">Clear</button>
+            </div>
+          </div>
+          <div class="names-box">
+            <textarea id="names" aria-describedby="names-format" spellcheck="false" autocomplete="off" placeholder="Paste or type names here, one per line"></textarea>
+          </div>
+          <p class="count" id="count"></p>
+          <div id="names-format">
+            <p class="hint">One person per line, like this:</p>
+            <p class="hint">Mr/Ms Khmer Name English Name<br>Example: <span id="names-example"></span></p>
+          </div>
+          <p class="hint" id="hint" hidden>This is an example. Replace it with your list of names.</p>
         </div>
         <div class="sheet" id="sheet"></div>
+        <div class="designer" id="designer" hidden>
+          <div class="tools">
+            <div class="tool-row">
+              <div class="tool-btns">
+                <button class="btn" id="add-text" type="button">Add text</button>
+                <button class="btn" id="add-pic" type="button">Add picture</button>
+                <button class="btn" id="add-line" type="button">Add line</button>
+                <button class="btn" id="add-font" type="button" title="Adds a font file from your computer (TTF or OTF) to the Font menu">Add font</button>
+              </div>
+              <div class="tool-btns">
+                <button class="btn" id="undo" type="button" title="Undo (Ctrl or ⌘ + Z)" disabled>Undo</button>
+                <button class="btn" id="redo" type="button" title="Redo (Ctrl or ⌘ + Shift + Z)" disabled>Redo</button>
+                <button class="btn" id="reset-layout" type="button" title="Puts every piece back in its place and size. Your wording stays." disabled>Reset layout</button>
+                <button class="btn" id="reset-design" type="button" title="Puts everything back, the wording too. What you added is removed." disabled>Reset all</button>
+                <button class="btn primary" id="done-design" type="button">Done</button>
+              </div>
+            </div>
+            <div class="tool-row">
+              <div class="field">
+                <label for="el-text" id="el-label">Tap something on the certificate</label>
+                <input id="el-text" type="text" autocomplete="off" spellcheck="false" maxlength="400" disabled>
+              </div>
+              <div class="tool-btns">
+                <label class="btn swatch off" id="el-swatch">Colour <input id="el-colour" type="color" value="#000000" disabled></label>
+                <select class="btn" id="el-font" aria-label="Font" disabled></select>
+                <button class="btn" id="el-bold" type="button" aria-pressed="false" disabled>Bold</button>
+                <button class="btn" id="el-smaller" type="button" disabled>Smaller</button>
+                <button class="btn" id="el-bigger" type="button" disabled>Bigger</button>
+                <button class="btn" id="el-copy" type="button" disabled>Copy</button>
+                <button class="btn" id="el-front" type="button" disabled>To front</button>
+                <button class="btn" id="el-back" type="button" disabled>To back</button>
+                <button class="btn" id="el-remove" type="button" disabled>Remove</button>
+              </div>
+            </div>
+            <input id="pic-file" type="file" accept="image/*" hidden>
+            <input id="font-file" type="file" accept=".ttf,.otf,.woff,.woff2,font/ttf,font/otf,font/woff,font/woff2" multiple hidden>
+          </div>
+          <div class="stage-wrap">
+            <div class="stage" id="stage">
+              <canvas id="stage-canvas" role="img" aria-label="The certificate being edited"></canvas>
+              <div class="overlay" id="overlay">
+                <div class="guide" id="guide" hidden></div>
+                <i class="grip" data-grip="nw" hidden></i><i class="grip" data-grip="ne" hidden></i><i class="grip" data-grip="sw" hidden></i><i class="grip" data-grip="se" hidden></i>
+                <input class="inline" id="inline" type="text" autocomplete="off" spellcheck="false" maxlength="400" aria-label="Words of the selected line" hidden>
+              </div>
+            </div>
+          </div>
+          <button class="btn zoom" id="zoom" type="button">Zoom in</button>
+          <p class="hint" id="design-note"></p>
+        </div>
       </div>
     </section>
   </main>
@@ -178,9 +335,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
 <div id="print-area" aria-hidden="true"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-<script src="templates/khmer-certificate.js"></script>
 <script src="templates/khmer-certificate-minimal.js"></script>
-<script src="templates/khmer-certificate-award.js"></script>
 <script src="mockups/desk-folder.js"></script>
 <script>
 (function () {
@@ -190,289 +345,483 @@ const $ = id => document.getElementById(id);
 const el = (tag, cls) => { const n = document.createElement(tag); if (cls) n.className = cls; return n; };
 
 const KEY = 'name-template-maker.names.v1';
-const EXAMPLE = '\u179f\u17bb\u1781 \u178a\u17b6\u179a\u17c9\u17b6\n\u1785\u17b6\u1793\u17cb \u179f\u17bb\u1797\u17b6\nAlex Morgan\nMaria Santos';   // two Khmer and two Latin example names
+const OLD_EXAMPLES = ['\u179f\u17bb\u1781 \u178a\u17b6\u179a\u17c9\u17b6\n\u1785\u17b6\u1793\u17cb \u179f\u17bb\u1797\u17b6\nAlex Morgan\nMaria Santos',   // the example names of earlier versions
+  'Mr \u179f\u17bb\u1781 \u178a\u17b6\u179a\u17c9\u17b6 Sok Dara\nMs \u1785\u17b6\u1793\u17cb \u179f\u17bb\u1797\u17b6 Chan Sophea\nMrs Maria Santos\nAlex Morgan',
+  'Mr. - Sok Dara - \u179f\u17bb\u1781 \u178a\u17b6\u179a\u17c9\u17b6\nMs. - Chan Sophea - \u1785\u17b6\u1793\u17cb \u179f\u17bb\u1797\u17b6\nMrs. - Maria Santos\nAlex Morgan',
+  'Mr \u178f\u17b6\u1793\u17cb \u1785\u17c1\u179f\u1790\u17b6\u179a\u17c7 Tan Chestharas\n\u1785\u17b6\u1793\u17cb \u179f\u17bb\u1797\u17b6\nAlex Morgan\nMaria Santos'];      // the first list with only its first name replaced
+const EXAMPLE = 'Mr \u178f\u17b6\u1793\u17cb \u1785\u17c1\u179f\u1790\u17b6\u179a\u17c7 Tan Chestharas';   // what the names box starts with: the title, the Khmer name, the English name
 const PLACEHOLDER = 'Your Name';
 const PREVIEW = 760;            // pixel width of on-screen previews; saved files use full size
 const PREVIEW_MOCKUP = 1110;    // mockups are shown larger, because the card is only part of the photo
+const PREVIEW_GRID = 1000, PREVIEW_LIST = 1600;      // cards in the editor are shown larger than gallery tiles, so they are drawn finer
+const MANY = 40;                // with more names than this the cards are drawn at PREVIEW instead, to spare memory
 const VIEW_KEY = 'name-template-maker.view.v1';
+const LAYOUT_KEY = 'name-template-maker.layout.v1';
+const PROVINCE_KEY = 'name-template-maker.province.v1';
 
-/* ---------- Fonts used inside the templates (each stack ends with Khmer and system fallbacks) ---------- */
-const KH = '"Noto Sans Khmer","Khmer Sangam MN","Khmer MN"';
-const F = {
-  body:    '"Instrument Sans",' + KH + ',system-ui,sans-serif',
-  serif:   '"Cormorant Garamond","Noto Serif Khmer","Khmer MN",Georgia,serif',
-  playfair:'"Playfair Display","Noto Serif Khmer","Khmer MN",Georgia,serif',
-};
+/* ---------- Names ----------
+   One line of the list is one person. The line may hold the name in Khmer letters, in Latin letters, or both in either
+   order, and it may begin with a title: Mr, Mrs, Ms or Miss, or the Khmer word for one. A title typed in one language is
+   written in the other language too. A certificate in one language shows the Khmer name (the Latin one when there is no
+   Khmer name); a certificate in two languages shows both. */
+const TITLES = [                 // how it is typed, how it is written in English, how it is written in Khmer
+  ['mr', 'Mr.', '\u179b\u17c4\u1780'],
+  ['mrs', 'Mrs.', '\u179b\u17c4\u1780\u179f\u17d2\u179a\u17b8'],
+  ['ms', 'Ms.', '\u1780\u1789\u17d2\u1789\u17b6'],
+  ['miss', 'Miss', '\u1780\u1789\u17d2\u1789\u17b6']
+];
+const KHMER_TITLES = new Map([   // a title typed in Khmer, and the English for it
+  ['\u179b\u17c4\u1780', 'Mr.'], ['\u179b\u17c4\u1780\u179f\u17d2\u179a\u17b8', 'Mrs.'], ['\u1780\u1789\u17d2\u1789\u17b6', 'Ms.'],
+  ['\u17a2\u17d2\u1793\u1780\u179f\u17d2\u179a\u17b8', 'Mrs.'], ['\u17a2\u17d2\u1793\u1780\u1793\u17b6\u1784', 'Ms.']
+]);
+const KHMER = /[\u1780-\u17ff\u19e0-\u19ff]/, LATIN = /[A-Za-z\u00c0-\u024f]/, WORD = /[\p{L}\p{N}]/u;
+const people = new Map();        // line -> what was read from it, so a long list is read once
+/* Puts a space where a dash or a dot was typed without one: after the title ("Mr.-Sok", "Mr.Sok") and between the English and
+   the Khmer name ("Dara-\u179f\u17bb\u1781"). A dash inside a name, as in Jean-Pierre, stays. */
+function spaced(line) {
+  const title = new RegExp('^\\s*(' + TITLES.map(t => t[0]).concat(Array.from(KHMER_TITLES.keys())).join('|') + ')(?:\\.\\s*[-\u2013\u2014]*|\\s*[-\u2013\u2014]+)\\s*', 'i');
+  return line.replace(title, '$1 ')
+    .replace(/([A-Za-z\u00c0-\u024f.])[-\u2013\u2014]+(?=[\u1780-\u17ff])/g, '$1 ')
+    .replace(/([\u1780-\u17ff])[-\u2013\u2014]+(?=[A-Za-z\u00c0-\u024f])/g, '$1 ');
+}
+/* Reads one line of the list: { kh, en } are the Khmer and English names with titles
+   ('' when not typed), and label is both for a caption. */
+function person(line) {
+  let P = people.get(line);
+  if (P) return P;
+  const kh = [], en = [];
+  for (const w of spaced(line).split(/\s+/)) if (WORD.test(w)) (KHMER.test(w) ? kh : en).push(w);      // a dash or a bar between the two names is dropped
+  let typed = en.length ? TITLES.find(t => t[0] === en[0].replace(/\.$/, '').toLowerCase()) : null;
+  if (typed) en.shift();
+  let khTitle = '';
+  if (kh.length) {
+    const parts = kh[0].split('\u200b').filter(Boolean);      // Khmer is often typed with unseen breaks between words
+    if (KHMER_TITLES.has(parts[0])) { khTitle = parts[0]; if (parts.length > 1) kh[0] = parts.slice(1).join('\u200b'); else kh.shift(); }
+  }
+  const edge = s => s.replace(/^[(\[\-\u2013\u2014|\/,;:]+|[)\]\-\u2013\u2014|\/,;:]+$/g, '');      // "(Sok Dara)" and "Sok Dara," are common ways to type the second name
+  const khName = edge(kh.join(' ')), enName = edge(en.join(' '));
+  if (!khName && !enName) P = KHMER.test(line) ? { kh: line, en: '' } : { kh: '', en: line };      // a title with no name: shown as typed
+  else P = {
+    kh: khName ? ((khTitle || (typed ? typed[2] : '')) + ' ' + khName).trim() : '',
+    en: enName ? (((typed ? typed[1] : '') || KHMER_TITLES.get(khTitle) || '') + ' ' + enName).trim() : ''
+  };
+  P.label = [P.kh, P.en].filter(Boolean).join(' \u00b7 ');
+  if (people.size > 4000) people.clear();
+  people.set(line, P);
+  return P;
+}
+/* What a name line shows for one person. A template in one language has a single name line (isName: true). A template in two
+   languages has one for each language (isName: 'kh' and 'en'); for a person whose name was typed in one language only, the
+   Khmer line shows that name, written the way its "alone" says (once, across both columns), and the English line shows nothing. */
+function nameOn(it, name) {
+  const P = person(name);
+  return it.isName === 'en' ? (P.kh && P.en ? P.en : '') : P.kh || P.en;
+}
 
 /* ---------- Drawing helpers ---------- */
-const LATIN = /^[\u0020-\u024f]+$/;
-const fontOf = (o, size) => ((o.style || '') + ' ' + (o.weight || 500) + ' ' + size + 'px ' + o.family).trim();
 function spacing(ctx, px) { if ('letterSpacing' in ctx) { ctx.letterSpacing = px + 'px'; return true; } return false; }
 
-/* Fixed wording that belongs to the template. */
-function label(ctx, text, x, y, o) {
-  ctx.save();
-  ctx.font = fontOf(o, o.size);
-  ctx.fillStyle = o.color;
-  ctx.textAlign = o.align || 'center';
-  ctx.textBaseline = 'middle';
-  let dx = 0;
-  if (o.spacing && spacing(ctx, o.spacing) && ctx.textAlign === 'center') dx = o.spacing / 2;
-  ctx.fillText(text, x + dx, y);
-  ctx.restore();
-}
+const KH_SERIF = '"Noto Serif Khmer","Khmer MN",serif';
+const KH_SANS = '"Noto Sans Khmer","Khmer Sangam MN","Khmer MN","Liberation Sans","Helvetica Neue",Arial,sans-serif';
+const EN_SERIF = '"Times New Roman",Times,"Liberation Serif","Noto Serif",Georgia,serif';
+const EN_SANS = 'Arial,"Helvetica Neue","Liberation Sans",sans-serif';
+const EN_ROUND = '"Nunito Sans","Avenir Next",Avenir,"Noto Sans Khmer",Arial,sans-serif';
+const KH_MOUL = 'Moul,' + KH_SERIF;
+const KH_PLAIN = 'Battambang,' + KH_SANS;
+const KH_THIN = 'Siemreap,' + KH_SANS;
+const EN_DISPLAY = '"Playfair Display",' + EN_SERIF;
 
-/* The person's name. Shrinks to fit maxW, so long names never run off the card. */
-function nameLine(ctx, text, x, y, o) {
-  ctx.save();
-  const t = o.upper ? text.toUpperCase() : text;
-  if (o.spacing && LATIN.test(t)) spacing(ctx, o.spacing);
-  let size = o.size;
-  ctx.font = fontOf(o, size);
-  const w = ctx.measureText(t).width;
-  if (w > o.maxW) { size = Math.max(o.size * 0.28, size * o.maxW / w); ctx.font = fontOf(o, size); }
-  ctx.fillStyle = o.color;
-  ctx.textAlign = o.align || 'center';
-  ctx.textBaseline = o.baseline || 'middle';
-  ctx.fillText(t, x, y, o.maxW);
-  ctx.restore();
-}
+/* templates/khmer-certificate-minimal.js holds the Khmer wording and organisation logo reused by the rice frame certificate. */
+const MINIMAL = (window.NTM_DATA || {})['khmer-certificate-minimal'] || { texts: [] };
 
-function seal(ctx, cx, cy) {
-  ctx.save();
-  ctx.fillStyle = '#b8964f';
-  ctx.beginPath();
-  for (let i = 0; i < 48; i++) { const r = i % 2 ? 96 : 86, a = i * Math.PI / 24; ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#fffdf7'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.arc(cx, cy, 68, 0, Math.PI * 2); ctx.stroke();
-  ctx.fillStyle = '#fffdf7';
-  ctx.beginPath();
-  for (let i = 0; i < 10; i++) { const r = i % 2 ? 17 : 40, a = -Math.PI / 2 + i * Math.PI / 5; ctx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); }
-  ctx.closePath(); ctx.fill();
-  ctx.restore();
-}
-
-/* ---------- Certificate supplied as a picture ----------
-   The picture (templates/khmer-certificate.js) already had one name printed on it.
-   prepare() crops it to the gold border and paints that name out; draw() then writes each new name in the same place.
-   All numbers are pixels in the original 1332 x 928 picture. */
-const CERT = {
-  sx: 60, sy: 36, sw: 1272, sh: 871,      // the part of the picture that is used
-  erase: [575, 466, 243, 47],             // where the printed name sat
-  nameX: 696, nameY: 506,                 // centre and baseline of the name
-  nameSize: 39, nameMax: 900, colour: '#275684'   // 39 matches the size of the name that was printed on the picture
+/* Khmer wording that the rice frame and the minimal certificate have in common, so the two always say the same. */
+const SHARED = {
+  course:       'មូលដ្ឋានគ្រឹះគណនេយ្យ និងកម្មវិធី QuickBooks',
+  dates:        'ចាប់ពីថ្ងៃទី២១ ដល់ថ្ងៃទី២៣ ខែធ្នូ ឆ្នាំ២០២៦ នៅខេត្តសៀមរាប។',
+  signerTitle:  'ប្រធាន សហភាពសហគមន៍កសិកម្មទំនើបកម្ពុជា',
+  signer:       'ឯកឧត្តម ឈឿង គីរីរ័ត្ន',
+  trainerLabel: 'គ្រូបណ្តុះបណ្តាល',
+  trainer:      'លោក ភី សាខឿន'
 };
-const KH_BOLD = '"Noto Sans Khmer","Khmer Sangam MN","Khmer MN","Helvetica Neue",Arial,sans-serif';
 
-function prepareCertificate(img) {
-  const c = document.createElement('canvas');
-  c.width = CERT.sw; c.height = CERT.sh;
-  const x = c.getContext('2d');
-  x.drawImage(img, CERT.sx, CERT.sy, CERT.sw, CERT.sh, 0, 0, CERT.sw, CERT.sh);
-  const ex = CERT.erase[0] - CERT.sx, ey = CERT.erase[1] - CERT.sy, ew = CERT.erase[2], eh = CERT.erase[3];
-  const id = x.getImageData(ex, ey, ew, eh), d = id.data, ink = new Uint8Array(ew * eh);
-  // mark the old name's pixels, plus a one-pixel rim for their soft edges
-  for (let yy = 0; yy < eh; yy++) for (let xx = 0; xx < ew; xx++) {
-    const i = (yy * ew + xx) * 4;
-    if (Math.min(d[i], d[i + 1], d[i + 2]) >= 232) continue;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      const X = xx + dx, Y = yy + dy;
-      if (X >= 0 && X < ew && Y >= 0 && Y < eh) ink[Y * ew + X] = 1;
-    }
-  }
-  // refill each marked pixel from the clean paper just above and below it, which keeps the faint watermark
-  for (let xx = 0; xx < ew; xx++) for (let yy = 0; yy < eh; yy++) {
-    if (!ink[yy * ew + xx]) continue;
-    let a = yy; while (a > 0 && ink[a * ew + xx]) a--;
-    let b = yy; while (b < eh - 1 && ink[b * ew + xx]) b++;
-    const t = (yy - a) / Math.max(1, b - a), ia = (a * ew + xx) * 4, ib = (b * ew + xx) * 4, i = (yy * ew + xx) * 4;
-    for (let k = 0; k < 3; k++) d[i + k] = Math.round(d[ia + k] + (d[ib + k] - d[ia + k]) * t);
-  }
-  x.putImageData(id, ex, ey);
-  return c;
+/* The rice frame certificate pairs Khmer on the left with English on the right. Below, the head of the union (left) and
+   the trainer (right) sign, in Khmer only: the position, room for the signature, then the name.
+   null leaves a line of templates/khmer-certificate-minimal.js out.
+   Names and headings are in Moul and Playfair Display, the other lines in Battambang and Nunito Sans. The three Khmer lines
+   about the course (lead, course, dates) are all in Moul, at one size and evenly spaced. */
+const RICE = { green: '#1C7A43', deep: '#14532D', ink: '#1C2620', gold: '#C69F51' };
+const RICE_LAYOUT = {
+  productName: null, venue: null, issued: null, place: null,
+  organization: { text: 'សហភាពសហគមន៍កសិកម្មទំនើបកម្ពុជា', y: 230, size: 28, weight: 400, space: 920, fill: RICE.deep, family: KH_MOUL },
+  title:        { y: 330, size: 40, weight: 400, fill: RICE.deep, family: KH_MOUL },
+  intro:        { x: 420.5, y: 426, size: 22, space: 600, family: KH_PLAIN },
+  participant:  { x: 420.5, y: 502, size: 42, weight: 400, space: 600, fill: '#14532D', family: KH_MOUL },
+  lead:         { x: 420.5, y: 568, size: 21, weight: 400, space: 620, family: KH_PLAIN },
+  course:       { text: SHARED.course, x: 420.5, y: 621, size: 20, weight: 400, space: 620, family: KH_MOUL },
+  dates:        { text: SHARED.dates, x: 420.5, y: 674, size: 21, weight: 400, space: 620, family: KH_PLAIN },
+  trainerLabel: { text: SHARED.trainerLabel, x: 1064.5, y: 772, size: 21, space: 600, family: KH_PLAIN }
+};
+const RICE_TEXTS = MINIMAL.texts.filter(t => RICE_LAYOUT[t.id] !== null).map(t => Object.assign({}, t, { fill: RICE.ink }, RICE_LAYOUT[t.id])).concat([
+  { id: 'signerTitle', text: SHARED.signerTitle, x: 420.5, y: 772, size: 21, weight: 400 },
+  { id: 'signer', text: SHARED.signer, x: 420.5, y: 924, size: 22, weight: 400, family: KH_MOUL, courtesy: KH_THIN },
+  { id: 'trainer', text: SHARED.trainer, x: 1064.5, y: 924, size: 22, weight: 400, family: KH_MOUL, courtesy: KH_THIN }
+].map(t => Object.assign({ anchor: 'middle', space: 600, fill: RICE.ink, family: KH_PLAIN }, t)));
+/* Each English line: the Khmer line it goes with, its wording, and what differs from an ordinary line of the right column. */
+const RICE_ENGLISH = [
+  ['organization', 'THE UNION OF KAMPUCHEA MODERN AGRICULTURAL COMMUNITY (UKMAC)', { x: 742.5, y: 264, size: 15.5, weight: 600, spacing: 2.2, space: 960, fill: '#2B6E46', family: EN_ROUND }],
+  ['title',        'CERTIFICATE', { x: 742.5, y: 375, size: 17, weight: 600, spacing: 5, space: 960, fill: '#2B6E46', family: EN_ROUND }],
+  ['intro',        'This certificate is presented to', { y: 426, size: 20 }],
+  ['lead',         'for successfully completing the training course on', { y: 568 }],
+  ['course',       'Accounting Fundamentals and QuickBooks Software', { y: 621, size: 23, weight: 700, family: EN_DISPLAY }],
+  ['dates',        'from 21 to 23 December 2026, in Siem Reap Province.', { y: 674 }]
+].map(l => ({ id: l[0] + 'En', of: l[0],
+              t: Object.assign({ text: l[1], x: 1064.5, anchor: 'middle', size: 19, space: 600, weight: 400, fill: RICE.ink, family: EN_ROUND }, l[2]) }));
+/* Framed border with corner accents, and a thin gold ring round the logo. */
+function riceFrame(ctx) {
+  ctx.save();
+  // Inner forest-green border stopping cleanly either side of the logo.
+  ctx.strokeStyle = '#1E5C3A';
+  ctx.lineWidth = 3.5;
+  ctx.stroke(new Path2D('M660 110 H66 V984 H1419 V110 H825'));
+  // Outer gold rule.
+  ctx.strokeStyle = RICE.gold;
+  ctx.lineWidth = 2;
+  ctx.stroke(new Path2D('M660 98 H54 V996 H1431 V98 H825'));
+  // Subtle gold inner corner accents.
+  ctx.lineWidth = 1.25;
+  ctx.stroke(new Path2D('M76 138 V120 H94 M1409 138 V120 H1391 M76 956 V974 H94 M1409 956 V974 H1391'));
+  ctx.lineWidth = 1.8;
+  ctx.beginPath(); ctx.arc(742.5, 104, 67, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
 }
 
-/* ---------- Certificate supplied as an HTML file ----------
-   templates/khmer-certificate-minimal.js holds its wording, positions and logo, copied from that file's drawing
-   (a 1485 x 1050 box). Each line of text shrinks to fit its own width, as it did in the file. */
-const MINIMAL = (window.NTM_DATA || {})['khmer-certificate-minimal'] || { texts: [], mark: '' };
-let minimalMark;
-
-/* The award certificate (templates/khmer-certificate-award.js) keeps its drawing, the border, rule and medal,
-   as one picture without text. Its wording is a list of text lines like the minimal one. */
-const AWARD = (window.NTM_DATA || {})['khmer-certificate-award'] || { texts: [] };
-
-/* The navy band certificate uses the same wording, logo and fonts as the minimal one.
-   Only the lines listed here move, grow or change colour. */
+/* The minimal certificate: Khmer only, in a navy frame, signed by the head of the union (left) and the trainer (right):
+   the position, room for the signature, then the name. Its lines are those of
+   templates/khmer-certificate-minimal.js with these changes; null leaves a line out.
+   Headings and names are in Moul, the traditional Khmer display face, which has one weight; the other lines are in Battambang. */
 const NAVY_LAYOUT = {
-  organization: { x: 228, y: 122, anchor: 'start', size: 32, space: 900, fill: '#ffffff' },
-  productName:  { x: 1258, y: 120, size: 24, fill: '#ffffff' },
-  title:        { y: 300, size: 58, fill: '#163A5F' },
-  intro:        { y: 398 },
-  participant:  { y: 484, size: 54 },
-  lead:         { y: 576 },
-  course:       { y: 638 },
-  dates:        { y: 716 },
-  venue:        { y: 764 },
-  issued:       { x: 150, y: 908 },
-  place:        { x: 150, y: 947 },
-  trainerLabel: { x: 1150, y: 947 }
+  productName: null, venue: null, issued: null, place: null,
+  organization: { text: 'សហភាពសហគមន៍កសិកម្មទំនើបកម្ពុជា', y: 250, size: 25, weight: 400, family: KH_MOUL },
+  title:        { y: 340, size: 46, weight: 400, family: KH_MOUL },
+  intro:        { y: 408, family: KH_PLAIN },
+  participant:  { y: 489, size: 47, weight: 400, family: KH_MOUL },
+  lead:         { family: KH_PLAIN },
+  course:       { text: SHARED.course, size: 31, weight: 400, family: KH_MOUL },
+  dates:        { text: SHARED.dates, size: 26.5, family: KH_PLAIN },
+  trainerLabel: { text: SHARED.trainerLabel, y: 790, size: 21, family: KH_PLAIN }
 };
-const NAVY_TEXTS = MINIMAL.texts.map(t => Object.assign({}, t, NAVY_LAYOUT[t.id]));
+const NAVY_TEXTS = MINIMAL.texts.filter(t => NAVY_LAYOUT[t.id] !== null).map(t => Object.assign({}, t, NAVY_LAYOUT[t.id])).concat([
+  { id: 'signer', text: SHARED.signer, x: 371, y: 948, size: 22.5, weight: 400, family: KH_MOUL, courtesy: KH_THIN },
+  { id: 'signerTitle', text: SHARED.signerTitle, x: 371, y: 790, size: 21, weight: 400 },
+  { id: 'trainer', text: SHARED.trainer, x: 1114, y: 948, size: 22.5, weight: 400, family: KH_MOUL, courtesy: KH_THIN }
+].map(t => Object.assign({ anchor: 'middle', space: 560, fill: '#1A2532', family: KH_PLAIN }, t)));
+
+/* ---------- Province ----------
+   Where the training was held. A template with byProvince: true has buttons for it in the editor, and its lines that name the
+   province, in Khmer and in English, then name the chosen one. To offer another province, add it to this list. */
+const PROVINCES = [
+  { id: 'siemreap', kh: 'សៀមរាប', en: 'Siem Reap' },
+  { id: 'battambang', kh: 'បាត់ដំបង', en: 'Battambang' }
+];
+let province = 'siemreap';      // id of the chosen province
+/* The words of a line of text: as the person reworded it, or as the template has it, with the chosen province in it.
+   A line the person added themselves is left as they typed it. */
+function wording(T, it, e) {
+  const text = e.text != null ? e.text : it.t.text, to = PROVINCES.find(p => p.id === province);
+  if (!T.byProvince || !text || it.added || !PROVINCES.some(p => it.t.text.includes(p.kh) || it.t.text.includes(p.en))) return text;
+  return PROVINCES.reduce((s, p) => s.split(p.kh).join(to.kh).split(p.en).join(to.en), text);
+}
+
 function contain(ctx, img, x, y, w, h) {
   const r = Math.min(w / img.naturalWidth, h / img.naturalHeight), iw = img.naturalWidth * r, ih = img.naturalHeight * r;
   ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih);
 }
+/* A line whose spec names a typeface under "courtesy" may begin with a courtesy title, as a signer's name does. The title is
+   written thin, in that typeface, and the name after it in the line's own, with a little air so that its upper marks do not touch.
+   Returns the two parts, each with its font, its place along the line and the width of the whole; null for any other line. */
+const COURTESY = /^(ឯកឧត្តម|លោកជំទាវ|លោកស្រី|លោក|កញ្ញា)\s+(?=\S)/;
+function courtesyParts(ctx, text, t) {
+  const m = t.courtesy && COURTESY.exec(text);
+  if (!m) return null;
+  const lay = function (size) {
+    const parts = [{ text: m[1], font: '400 ' + size * 1.08 + 'px ' + t.courtesy, air: 0 },
+                   { text: text.slice(m[0].length), font: t.weight + ' ' + size + 'px ' + t.family, air: size * 0.05 }];
+    let x = 0;
+    for (const p of parts) {
+      ctx.font = p.font; spacing(ctx, p.air);
+      p.x = x;
+      x += ctx.measureText(p.text).width + (p === parts[0] ? size * 0.36 : -p.air);
+    }
+    return { parts: parts, size: size, width: x };
+  };
+  const full = lay(t.size);
+  return t.space && full.width > t.space ? lay(t.size * t.space * 0.995 / full.width) : full;
+}
+/* One line of text. It shrinks to fit t.space, so a long line never runs off the card.
+   The caller wraps this in ctx.save() and ctx.restore(). */
 function fitted(ctx, text, t) {
   if (!text) return;
-  const font = size => t.weight + ' ' + size + 'px ' + t.family;
+  const two = courtesyParts(ctx, text, t);
+  if (two) {
+    ctx.fillStyle = t.fill;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = t.baseline || 'alphabetic';
+    for (const p of two.parts) { ctx.font = p.font; spacing(ctx, p.air); ctx.fillText(p.text, (t.anchor === 'start' ? t.x : t.x - two.width / 2) + p.x, t.y); }
+    return;
+  }
+  const font = size => (t.style ? t.style + ' ' : '') + t.weight + ' ' + size + 'px ' + t.family;
+  const spaced = !!t.spacing && spacing(ctx, t.spacing);
   ctx.font = font(t.size);
   const used = ctx.measureText(text).width;
   if (t.space && used > t.space) ctx.font = font(t.size * t.space * 0.995 / used);
   ctx.fillStyle = t.fill;
   ctx.textAlign = t.anchor === 'start' ? 'left' : 'center';
-  ctx.textBaseline = 'alphabetic';
-  ctx.fillText(text, t.x, t.y);
+  ctx.textBaseline = t.baseline || 'alphabetic';
+  ctx.fillText(text, t.x + (spaced && t.anchor !== 'start' ? t.spacing / 2 : 0), t.y);
 }
 
+/* ---------- Designs ----------
+   What the person changed in "Edit template", kept per template. For each item: how far it was moved (dx, dy), its size
+   (s, where 1 is as designed), new wording (text), a new look (fill, bold, font), its place in the pile (z: higher is
+   further in front) and whether it was removed (off). Under the key "+" is the list of what the person added themselves:
+   lines of text, pictures and rules. Each of those has an id of its own, so it can be changed in the same ways.
+   Every card is drawn through these, so a change shows on the cards, the mockups, the saved files and the prints. */
+const DESIGN_KEY = 'name-template-maker.designs.v1';
+const PIC_KEY = 'name-template-maker.pic.';      // an added picture is kept under this prefix followed by the picture's id
+let designs = {};
+let rev = 0;                    // goes up with every change, so previews know to draw again
+const NONE = {};
+const PICS = Object.create(null);      // picture id -> loaded image, for the pictures the person added
+let picsReady = Promise.resolve();     // settles once the added pictures kept in the browser are loaded
+
+/* The typefaces offered for text, in the groups of the Font menu. Each family ends with fallbacks that have Khmer letters.
+   one: the typeface has a single weight, so a line set in it is not thickened unless the person presses Bold. */
+const FONT_GROUPS = ['Headings', 'Text', 'Handwriting', 'Your fonts'];
+const faces = (group, rest, one, names) => names.map(n => ({ id: n.toLowerCase().replace(/ /g, '-'), name: n, group: group, one: one, family: '"' + n + '",' + rest }));
+const FONTS = [].concat(
+  faces('Headings', KH_SERIF, true, ['Moul', 'Moulpali', 'Koulen', 'Bokor', 'Angkor', 'Bayon', 'Dangrek', 'Chenla', 'Odor Mean Chey', 'Preahvihear', 'Kdam Thmor Pro']),
+  [{ id: 'serif', name: 'Khmer serif', group: 'Text', family: KH_SERIF }, { id: 'sans', name: 'Khmer sans', group: 'Text', family: KH_SANS }],
+  faces('Text', KH_SANS, false, ['Battambang', 'Hanuman', 'Suwannaphum', 'Content', 'Kantumruy Pro', 'Nokora']),
+  faces('Text', KH_SANS, true, ['Siemreap', 'Khmer']),
+  faces('Handwriting', KH_SERIF, true, ['Freehand', 'Fasthand', 'Taprom', 'Metal', 'Konkhmer Sleokchher'])
+);
+const FONT = Object.create(null), ONE_WEIGHT = Object.create(null);
+function listFont(f) { FONT[f.id] = f.family; ONE_WEIGHT[f.id] = !!f.one; }
+FONTS.forEach(listFont);
+const firstFace = family => family.split(',')[0].replace(/"/g, '').trim();
+
+/* Font files the person added. Each joins the Font menu under "Your fonts" and is kept in this browser (IndexedDB), as
+   { id, name, data }; it is never sent anywhere. Ids begin with u. A line whose font was removed goes back to its own. */
+const OWN = Object.create(null);       // font id -> its loaded FontFace
+let ownReady = Promise.resolve();      // settles once the kept fonts are loaded
+const knownFont = id => !!FONT[id] || (typeof id === 'string' && /^u[a-z0-9]{1,24}$/.test(id));      // the person's own fonts load a moment after the designs are read
+function fontStore(mode, work) {
+  return new Promise(function (done, fail) {
+    const open = indexedDB.open('name-template-maker', 1);
+    open.onupgradeneeded = function () { open.result.createObjectStore('fonts', { keyPath: 'id' }); };
+    open.onerror = function () { fail(open.error); };
+    open.onsuccess = function () {
+      const db = open.result, tx = db.transaction('fonts', mode), asked = work(tx.objectStore('fonts'));
+      tx.oncomplete = function () { db.close(); done(asked.result); };
+      tx.onerror = tx.onabort = function () { db.close(); fail(tx.error); };
+    };
+  });
+}
+async function useFont(rec) {
+  const face = new FontFace('ntm-' + rec.id, rec.data);
+  await face.load();
+  if (OWN[rec.id]) document.fonts.delete(OWN[rec.id]);
+  document.fonts.add(face);
+  OWN[rec.id] = face;
+  if (FONT[rec.id]) return;
+  const f = { id: rec.id, name: rec.name, group: 'Your fonts', one: true, family: '"ntm-' + rec.id + '",' + KH_SANS };
+  FONTS.push(f); listFont(f);
+}
+function loadOwnFonts() {
+  const all = fontStore('readonly', store => store.getAll()).then(async function (list) {
+    for (const rec of list) if (!OWN[rec.id]) { try { await useFont(rec); } catch (e) {} }
+    fillFontMenu();
+  }).catch(function () {});
+  return Promise.race([all, new Promise(done => setTimeout(done, 4000))]);      // a browser that never answers must not hold up the cards
+}
+const hex6 = function (c) {      // any colour of a template as the six-digit code a colour picker wants
+  c = String(c || '').trim().toLowerCase();
+  return /^#[0-9a-f]{6}$/.test(c) ? c : /^#[0-9a-f]{3}$/.test(c) ? '#' + c[1] + c[1] + c[2] + c[2] + c[3] + c[3] : '#000000';
+};
+
+/* Turns something the person added (an entry of the "+" list) into an item like a template's own.
+   x and y are its middle; a picture also has its width and height, a line its length and thickness. */
+function made(T, a) {
+  if (a.kind === 'text') return { id: a.id, label: 'Text', added: true, font: a.font,
+    t: { text: a.text, x: a.x, y: a.y, anchor: a.anchor, baseline: a.baseline, size: a.size, space: T.box[0] * 0.94, weight: a.bold ? 700 : 400, fill: a.fill, family: FONT[a.font] || FONT.serif } };
+  if (a.kind === 'pic') return { id: a.id, label: 'Picture', added: true, box: [a.x - a.w / 2, a.y - a.h / 2, a.w, a.h],
+    paint(ctx) { const img = PICS[a.pic]; if (img) ctx.drawImage(img, a.x - a.w / 2, a.y - a.h / 2, a.w, a.h); } };
+  if (a.kind === 'line') return { id: a.id, label: 'Line', added: true, tint: a.fill, box: [a.x - a.w / 2, a.y - T.box[0] / 212, a.w, T.box[0] / 106],
+    paint(ctx, T, e) { line(ctx, a.x - a.w / 2, a.x + a.w / 2, a.y, e.fill || a.fill, a.thick / (e.s || 1)); } };      // made longer, a line does not get thicker
+  return null;
+}
+/* A template's own items together with what the person added, in the order they are drawn: the furthest back first. */
+function itemsOf(T) {
+  const E = designs[T.id] || NONE, plus = E['+'];
+  if (!plus && !Object.keys(E).some(k => E[k].z)) return T.items;
+  return T.items.concat((plus || []).map(a => made(T, a)).filter(Boolean))
+    .map((it, i) => [it, (E[it.id] || NONE).z || 0, i]).sort((p, q) => p[1] - q[1] || p[2] - q[2]).map(p => p[0]);
+}
+
+/* The text spec of an item at size s, with the look the person gave it. For a name line, name is the line of the list it is written for. */
+function styled(it, e, s, name) {
+  let t = it.t;
+  if (it.alone && name != null) { const P = person(name); if (!P.kh || !P.en) t = it.solo || (it.solo = Object.assign({}, it.t, it.alone)); }
+  if (s === 1 && e.fill == null && e.bold == null && e.font == null) return t;
+  const o = Object.assign({}, t, { size: t.size * s });
+  if (e.fill != null) o.fill = e.fill;
+  if (e.bold != null) o.weight = e.bold ? 700 : 400;
+  if (e.font != null && FONT[e.font]) {      // a typeface the person picks is used for the whole line
+    o.family = FONT[e.font]; o.courtesy = null;
+    if (ONE_WEIGHT[e.font] && e.bold == null) o.weight = 400;
+  }
+  return o;
+}
+function paintItem(ctx, T, it, e, name) {
+  const dx = e.dx || 0, dy = e.dy || 0, s = e.s || 1;
+  ctx.save();
+  if (it.t) {
+    ctx.translate(dx, dy);
+    fitted(ctx, it.isName ? nameOn(it, name) : wording(T, it, e), styled(it, e, s, name));
+  } else {
+    const cx = it.box[0] + it.box[2] / 2, cy = it.box[1] + it.box[3] / 2;
+    ctx.translate(cx + dx, cy + dy); ctx.scale(s, s); ctx.translate(-cx, -cy);
+    it.paint(ctx, T, e);
+  }
+  ctx.restore();
+}
+function drawDesign(T, ctx, name, W, H) {
+  const E = designs[T.id] || NONE;
+  ctx.save();
+  ctx.scale(W / T.box[0], H / T.box[1]);
+  ctx.imageSmoothingQuality = 'high';
+  T.backdrop(ctx);
+  for (const it of itemsOf(T)) { const e = E[it.id] || NONE; if (!e.off) paintItem(ctx, T, it, e, name); }
+  ctx.restore();
+}
+
+/* How a line of text comes out: the size it is drawn at once it has shrunk to fit, its width, and how far it reaches above and below its baseline. */
+const meter = document.createElement('canvas').getContext('2d');
+function fitText(t, text) {
+  const font = size => (t.style ? t.style + ' ' : '') + t.weight + ' ' + size + 'px ' + t.family;
+  meter.save();
+  const two = courtesyParts(meter, text, t);
+  if (two) {
+    meter.textBaseline = t.baseline || 'alphabetic';
+    const size = two.size, seen = two.parts.map(p => { meter.font = p.font; return meter.measureText(p.text); });
+    meter.restore();
+    return { size: size, width: two.width, up: Math.max.apply(null, seen.map(m => m.actualBoundingBoxAscent)) || size * 0.8, down: Math.max.apply(null, seen.map(m => m.actualBoundingBoxDescent)) || size * 0.25 };
+  }
+  if (t.spacing) spacing(meter, t.spacing);
+  let size = t.size;
+  meter.font = font(size);
+  const w = meter.measureText(text).width;
+  if (t.space && w > t.space) { size = size * t.space * 0.995 / w; meter.font = font(size); }
+  meter.textBaseline = t.baseline || 'alphabetic';
+  const m = meter.measureText(text), out = { size: size, width: m.width, up: m.actualBoundingBoxAscent || size * 0.8, down: m.actualBoundingBoxDescent || size * 0.25 };
+  meter.restore();
+  return out;
+}
+/* Where an item sits on the card after its changes: [left, top, width, height], or null when it shows nothing. */
+function itemBox(T, it, e, name) {
+  const dx = e.dx || 0, dy = e.dy || 0, s = e.s || 1;
+  if (!it.t) {
+    const w = it.box[2] * s, h = it.box[3] * s;
+    return [it.box[0] + it.box[2] / 2 + dx - w / 2, it.box[1] + it.box[3] / 2 + dy - h / 2, w, h];
+  }
+  const t = styled(it, e, s, name), text = it.isName ? nameOn(it, name) : wording(T, it, e);
+  if (!text) return null;
+  const f = fitText(t, text);
+  return [(t.anchor === 'start' ? t.x : t.x - f.width / 2) + dx, t.y + dy - f.up, f.width, f.up + f.down];
+}
+
+/* Small pieces that several templates share. */
+const LABELS = {
+  organization: 'Organisation name', title: 'Title', intro: 'Opening words', participant: 'Name', lead: 'Completion line',
+  course: 'Course title', dates: 'Dates line', venue: 'Place line', issued: 'Issue date', place: 'Issue place',
+  trainerLabel: 'Signature label', signer: 'Signer\u2019s name', signerTitle: 'Signer\u2019s position', trainer: 'Trainer\u2019s name', productName: 'QuickBooks text'
+};
+const textItems = list => list.map(t => ({ id: t.id, label: LABELS[t.id] || 'Text', isName: t.id === 'participant', t: t }));
+/* The name lines of a certificate in two languages: the template's own name line becomes the Khmer one, and an English one is added
+   (en says where and how). alone is what differs when a person's name was typed in one language only: it is then written once, across both columns. */
+const twoNames = (items, alone, en) => items.map(it => it.isName ? Object.assign({}, it, { isName: 'kh', alone: alone }) : it)
+  .concat({ id: 'participantEn', label: 'Name, English', isName: 'en', t: Object.assign({ anchor: 'middle', weight: 700, family: EN_SERIF }, en) });
+function line(ctx, x1, x2, y, colour, width) {
+  ctx.strokeStyle = colour; ctx.lineWidth = width;
+  ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+}
+function picture(ctx, key, x, y, w, h) { const img = LOADED[key]; if (img) contain(ctx, img, x, y, w, h); }
+
 /* ---------- Templates ----------
-   To add one, append an object to this list:
-     id     short name for the link (letters, digits, hyphens)
-     title  what people see in the gallery
-     kind   one or two words: Badge, Certificate ...
-     mm     real size [width, height] in millimetres
-     ppm    pixels per millimetre of the saved file (canvas is mm x ppm)
-     fonts  every font the drawing uses, so it is loaded before drawing
-     draw(ctx, name, W, H)  paints the card; W and H are the canvas size in pixels
+   Every template is a design: a backdrop that stays put, and a list of items that can be moved, resized, removed
+   and (for text) reworded in "Edit template". To add one, append an object to this list:
+     id        short name for the link (letters, digits, hyphens)
+     title     what people see in the gallery
+     kind      one or two words: Badge, Certificate ...
+     mm        real size [width, height] in millimetres
+     ppm       pixels per millimetre of the saved file (canvas is mm x ppm)
+     fonts     every font the design uses, so it is loaded before drawing
+     box       [width, height] of the space the design's numbers are written in
+     byProvince  true to offer the province buttons (see Province); leave it out when the place never changes
+     backdrop(ctx)   paints what stays put: paper colour, borders, bands
+     items     the movable parts, drawn in this order. Each has an id, a label for the editor, and either
+                 t       a line of text: text, x, y, anchor ('start' or 'middle'), size, space (the widest it may get), weight, fill, family,
+                         and if needed style ('italic'), spacing (between letters) and baseline ('middle')
+                 isName  true on the line that shows each person's name. A certificate in two languages has two such lines, made by twoNames():
+                         'kh' for the Khmer name (with alone: what differs when it is the person's only name) and 'en' for the English one
+                 print   for a line that is already printed on the template's picture: the box [left, top, width, height] its layer covers.
+                         The layer (T.prints[id]) is shown until the line is reworded; t says how the new wording is written.
+               or
+                 box     [left, top, width, height] it occupies, and paint(ctx, T) that draws it there
+                 with    ids of items that move and resize along with it
+   In "Edit template" people can also add text, pictures and lines of their own to any template; those are kept with their
+   other changes (see Designs) and become items too.
    A template built on a picture also has:
      image    key of its data URI in window.NTM_IMAGES (set by a file in templates/)
-     prepare  turns the loaded picture into the background kept as this.bg
+     prepare  turns the loaded picture into what is kept as T.bg. It may also set T.prints: pieces lifted off the picture, by item id
 */
 const TEMPLATES = [
   {
-    id: 'khmer-certificate', title: 'Khmer certificate, gold border', kind: 'Certificate', mm: [297, 210], ppm: 8,
-    image: 'khmer-certificate', prepare: prepareCertificate,
-    fonts: ['700 80px ' + KH_BOLD],
-    draw(ctx, name, W, H) {
-      const m = 40, k = (W - 2 * m) / CERT.sw, top = (H - CERT.sh * k) / 2;
-      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H);
-      if (this.bg) { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(this.bg, m, top, CERT.sw * k, CERT.sh * k); }
-      nameLine(ctx, name, m + (CERT.nameX - CERT.sx) * k, top + (CERT.nameY - CERT.sy) * k,
-        { family: KH_BOLD, weight: 700, size: CERT.nameSize * k, maxW: CERT.nameMax * k, color: CERT.colour, baseline: 'alphabetic' });
-    }
-  },
-  {
-    id: 'khmer-certificate-minimal', title: 'Khmer certificate, minimal', kind: 'Certificate', mm: [297, 210], ppm: 8,
-    image: 'khmer-certificate-minimal', prepare: img => img,          // the picture here is only the organisation logo
-    fonts: Array.from(new Set(MINIMAL.texts.map(t => t.weight + ' 30px ' + t.family))),
-    draw(ctx, name, W, H) {
-      ctx.save();
-      ctx.scale(W / 1485, H / 1050);
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1485, 1050);
-      ctx.strokeStyle = '#24365A'; ctx.lineWidth = 4.6; ctx.lineJoin = 'miter'; ctx.strokeRect(46, 46, 1393, 958);
-      const logo = this.bg;
-      if (logo) {
-        const r = Math.min(130 / logo.naturalWidth, 130 / logo.naturalHeight), w = logo.naturalWidth * r, h = logo.naturalHeight * r;
-        ctx.imageSmoothingQuality = 'high';
-        ctx.drawImage(logo, 677.5 + (130 - w) / 2, 71 + (130 - h) / 2, w, h);
-      }
-      ctx.save();
-      ctx.translate(1111, 213); ctx.scale(2, 2);
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(12, 12, 11.95, 0, Math.PI * 2); ctx.fill();
-      if (MINIMAL.mark) { minimalMark = minimalMark || new Path2D(MINIMAL.mark); ctx.fillStyle = '#2CA01C'; ctx.fill(minimalMark); }
-      ctx.restore();
-      ctx.strokeStyle = '#536172'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(931, 895); ctx.lineTo(1297, 895); ctx.stroke();
-      for (const t of MINIMAL.texts) fitted(ctx, t.id === 'participant' ? name : t.text, t);
-      ctx.restore();
-    }
-  },
-  {
-    id: 'khmer-certificate-navy', title: 'Khmer certificate, navy band', kind: 'Certificate', mm: [297, 210], ppm: 8,
+    id: 'khmer-certificate-rice', title: 'Khmer certificate', kind: 'Certificate', mm: [297, 210], ppm: 8, byProvince: true,
     image: 'khmer-certificate-minimal', prepare: img => img,          // same organisation logo as the minimal one
-    fonts: Array.from(new Set(MINIMAL.texts.map(t => t.weight + ' 30px ' + t.family))),
-    draw(ctx, name, W, H) {
-      const NAVY = '#163A5F', GOLD = '#C8A24A', logo = this.bg, cx = 742.5;
-      ctx.save();
-      ctx.scale(W / 1485, H / 1050);
-      ctx.imageSmoothingQuality = 'high';
+    fonts: Array.from(new Set(RICE_TEXTS.concat(RICE_ENGLISH.map(l => l.t)).map(t => t.weight + ' 30px ' + t.family))),
+    box: [1485, 1050],
+    backdrop(ctx) {
+      const logo = LOADED['khmer-certificate-minimal'];
       ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1485, 1050);
-      // faint logo behind the wording
-      if (logo) { ctx.globalAlpha = 0.06; contain(ctx, logo, cx - 250, 360, 500, 500); ctx.globalAlpha = 1; }
-      // navy band with a gold rule, inside a navy frame and a gold hairline
-      ctx.fillStyle = NAVY; ctx.fillRect(36, 36, 1413, 150);
-      ctx.fillStyle = GOLD; ctx.fillRect(36, 186, 1413, 5);
-      ctx.strokeStyle = NAVY; ctx.lineWidth = 3; ctx.strokeRect(36, 36, 1413, 978);
-      ctx.strokeStyle = GOLD; ctx.lineWidth = 1.2; ctx.strokeRect(52, 207, 1381, 791);
-      // organisation logo on a white disc
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(146, 111, 58, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = GOLD; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(146, 111, 61, 0, Math.PI * 2); ctx.stroke();
-      if (logo) contain(ctx, logo, 92, 57, 108, 108);
-      // QuickBooks mark
-      ctx.save();
-      ctx.translate(1196, 87); ctx.scale(2, 2);
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(12, 12, 11.95, 0, Math.PI * 2); ctx.fill();
-      if (MINIMAL.mark) { minimalMark = minimalMark || new Path2D(MINIMAL.mark); ctx.fillStyle = '#2CA01C'; ctx.fill(minimalMark); }
-      ctx.restore();
-      // gold divider under the title and a gold line under the name
-      ctx.strokeStyle = GOLD; ctx.fillStyle = GOLD; ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.moveTo(cx - 170, 342); ctx.lineTo(cx - 20, 342);
-      ctx.moveTo(cx + 20, 342); ctx.lineTo(cx + 170, 342);
-      ctx.moveTo(cx - 240, 516); ctx.lineTo(cx + 240, 516);
-      ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(cx, 334); ctx.lineTo(cx + 8, 342); ctx.lineTo(cx, 350); ctx.lineTo(cx - 8, 342); ctx.closePath(); ctx.fill();
-      // signature line
-      ctx.strokeStyle = '#536172'; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(967, 900); ctx.lineTo(1333, 900); ctx.stroke();
-      for (const t of NAVY_TEXTS) fitted(ctx, t.id === 'participant' ? name : t.text, t);
-      ctx.restore();
-    }
-  },
-  {
-    id: 'khmer-certificate-award', title: 'Khmer certificate, award medal', kind: 'Certificate', mm: [297, 210], ppm: 8,
-    image: 'khmer-certificate-award',
-    prepare(img) {                      // draw the picture once at full size, so every card reuses it
-      const c = document.createElement('canvas');
-      c.width = 2376; c.height = 1680;
-      c.getContext('2d').drawImage(img, 0, 0, 2376, 1680);
-      return c;
+      // the organisation logo once more, large and faint, behind the wording
+      if (logo) { ctx.globalAlpha = 0.06; contain(ctx, logo, 482.5, 322, 520, 520); ctx.globalAlpha = 1; }
+      riceFrame(ctx);
     },
-    fonts: Array.from(new Set(AWARD.texts.map(t => t.weight + ' 30px ' + t.family))),
-    draw(ctx, name, W, H) {
-      ctx.save();
-      ctx.scale(W / 1485, H / 1050);
-      ctx.imageSmoothingQuality = 'high';
-      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1485, 1050);
-      if (this.bg) ctx.drawImage(this.bg, 0, 0, 1485, 1050);
-      const logo = LOADED['khmer-certificate-award-logo'];
-      if (logo) contain(ctx, logo, 128, 102, 112, 112);
-      for (const t of AWARD.texts) fitted(ctx, t.id === 'participant' ? name : t.text, t);
-      ctx.restore();
-    }
+    items: [
+      { id: 'logo', label: 'Logo', box: [678.5, 40, 128, 128], paint: ctx => picture(ctx, 'khmer-certificate-minimal', 678.5, 40, 128, 128) },
+      { id: 'signLeft', label: 'Signature line, left', box: [237.5, 876, 366, 12], paint: ctx => line(ctx, 237.5, 603.5, 882, '#3F4A44', 1.2) },
+      { id: 'sign', label: 'Signature line, right', box: [881.5, 876, 366, 12], paint: ctx => line(ctx, 881.5, 1247.5, 882, '#3F4A44', 1.2) }
+    ].concat(twoNames(textItems(RICE_TEXTS), { x: 742.5, size: 50, space: 1190 }, { x: 1064.5, y: 502, size: 42, space: 600, fill: '#14532D', family: EN_DISPLAY }),
+             RICE_ENGLISH.map(l => ({ id: l.id, label: LABELS[l.of] + ', English', t: l.t })))
   },
   {
-    id: 'certificate', title: 'Certificate', kind: 'Certificate', mm: [297, 210], ppm: 8,
-    fonts: ['600 100px ' + F.playfair, 'italic 600 100px ' + F.playfair, 'italic 500 60px ' + F.serif, '500 60px ' + F.serif, '500 40px ' + F.body],
-    draw(ctx, name, W, H) {
-      ctx.fillStyle = '#fffdf7'; ctx.fillRect(0, 0, W, H);
-      ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 12; ctx.strokeRect(66, 66, W - 132, H - 132);
-      ctx.strokeStyle = '#b8964f'; ctx.lineWidth = 3; ctx.strokeRect(96, 96, W - 192, H - 192);
-      label(ctx, 'CERTIFICATE', W / 2, 370, { family: F.playfair, weight: 600, size: 150, color: '#1f2a44', spacing: 26 });
-      label(ctx, 'OF APPRECIATION', W / 2, 492, { family: F.body, weight: 500, size: 44, color: '#9a7a35', spacing: 20 });
-      label(ctx, 'This certificate is proudly presented to', W / 2, 665, { family: F.serif, style: 'italic', weight: 500, size: 60, color: '#55504a' });
-      nameLine(ctx, name, W / 2, 900, { family: F.playfair, style: 'italic', weight: 600, size: 180, maxW: 1700, color: '#1f2a44', baseline: 'alphabetic' });
-      ctx.strokeStyle = '#b8964f'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(W / 2 - 680, 975); ctx.lineTo(W / 2 + 680, 975); ctx.stroke();
-      label(ctx, 'in recognition of outstanding dedication and valuable contribution', W / 2, 1072, { family: F.serif, weight: 500, size: 54, color: '#3f3a35' });
-      ctx.strokeStyle = '#1f2a44'; ctx.lineWidth = 2;
-      [[420, 900], [1476, 1956]].forEach(function (s) { ctx.beginPath(); ctx.moveTo(s[0], 1400); ctx.lineTo(s[1], 1400); ctx.stroke(); });
-      label(ctx, 'DATE', 660, 1448, { family: F.body, weight: 500, size: 30, color: '#55504a', spacing: 10 });
-      label(ctx, 'SIGNATURE', 1716, 1448, { family: F.body, weight: 500, size: 30, color: '#55504a', spacing: 10 });
-      seal(ctx, W / 2, 1350);
-    }
-  },
+    id: 'khmer-certificate-minimal', title: 'Khmer certificate, minimal', kind: 'Certificate', mm: [297, 210], ppm: 8, byProvince: true,
+    image: 'khmer-certificate-minimal', prepare: img => img,          // the picture here is only the organisation logo
+    fonts: Array.from(new Set(NAVY_TEXTS.map(t => t.weight + ' 30px ' + t.family))),
+    box: [1485, 1050],
+    backdrop(ctx) {
+      const logo = LOADED['khmer-certificate-minimal'];
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 1485, 1050);
+      if (logo) { ctx.globalAlpha = 0.07; contain(ctx, logo, 472.5, 290, 540, 540); ctx.globalAlpha = 1; }
+      ctx.strokeStyle = '#24365A'; ctx.lineWidth = 4.6; ctx.strokeRect(46, 46, 1393, 958);
+    },
+    items: [
+      { id: 'logo', label: 'Logo', box: [677.5, 71, 130, 130], paint: ctx => picture(ctx, 'khmer-certificate-minimal', 677.5, 71, 130, 130) },
+      { id: 'signLeft', label: 'Signature line, left', box: [188, 902, 366, 12], paint: ctx => line(ctx, 188, 554, 908, '#536172', 1.2) },
+      { id: 'sign', label: 'Signature line, right', box: [931, 902, 366, 12], paint: ctx => line(ctx, 931, 1297, 908, '#536172', 1.2) }
+    ].concat(textItems(NAVY_TEXTS))
+  }
 ];
 /* ---------- Mockups: the card shown on a sheet of paper in a photo ----------
    To add one, put its photo in mockups/ (stored the same way as a template picture) and append an object to this list:
@@ -575,7 +924,7 @@ function paint(canvas, T, name, pxW) {
   const ctx = canvas.getContext('2d');
   ctx.setTransform(w / W, 0, 0, w / W, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  T.draw(ctx, name, W, H);
+  drawDesign(T, ctx, name, W, H);
 }
 
 /* The card is laid on the photo at SS times the final size and then averaged down, which keeps fine lettering clean. */
@@ -640,6 +989,7 @@ function paintMockup(canvas, M, T, name, pxW) {
 /* A mockup can show a template once its photo is loaded, if the template has the shape of its paper. */
 const fits = (M, T) => !!M.shade && Math.abs(T.mm[0] / T.mm[1] / M.ratio - 1) < 0.04;
 let view = 'card';       // 'card', or the id of the mockup the cards are shown in
+let layout = 'grid';     // 'grid' shows the cards in two columns, 'list' in one
 const mockupFor = T => MOCKUPS.find(M => M.id === view && fits(M, T)) || null;
 function render(canvas, T, M, name, pxW) { if (M) paintMockup(canvas, M, T, name, pxW); else paint(canvas, T, name, pxW); }
 
@@ -654,6 +1004,8 @@ function renderBlob(T, name, M) {
 /* Resolves true when a font had to be fetched, so the caller knows to draw again. */
 async function ensureFonts(list, text) {
   await assetsReady;
+  await picsReady;
+  await ownReady;
   if (!document.fonts || !document.fonts.load) return false;
   const sample = text + ' ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz';
   let need;
@@ -682,14 +1034,47 @@ let saver = null;        // (filename, blob) => Promise, once saving is possible
 const hosted = !!(window.claude && typeof window.claude.use === 'function');
 const canPrint = !hosted;
 
-const names = () => ta.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+/* The lines of the names box, one person each. Numbers and dashes in front, as in a pasted list ("1. ", "- "), are taken off. */
+function names() {
+  const out = [];
+  for (const raw of ta.value.split(/\r?\n/)) {
+    const s = raw.replace(/^\s*[\d\u17e0-\u17e9]+\s*\t+/, '').replace(/\s+/g, ' ').trim()
+      .replace(/^(?:[\d\u17e0-\u17e9]+\s*[.):\-\u2013\u2014]\s*|[\-\u2013\u2014\u2022*]\s+)/, '').trim();
+    if (s) out.push(s);
+  }
+  return out;
+}
 const setStatus = t => { $('status').textContent = t; };
+
+/* ---------- Names box ---------- */
+let namesTimer;
+function namesChanged() {
+  $('clear-names').disabled = !ta.value.trim();
+  saveNames();
+  clearTimeout(namesTimer);
+  namesTimer = setTimeout(refreshEditor, 140);
+}
+function startNamesBox() {
+  ta.addEventListener('input', namesChanged);
+  $('clear-names').addEventListener('click', function () {
+    ta.value = '';
+    ta.focus();
+    clearTimeout(namesTimer);
+    $('clear-names').disabled = true;
+    saveNames();
+    if (current) refreshEditor();
+    else drawTiles();
+  });
+  $('clear-names').disabled = !ta.value.trim();
+  ta.placeholder = 'Paste or type names here, one per line\n' + EXAMPLE.split('\n')[0];
+  $('names-example').textContent = EXAMPLE.split('\n')[0];
+}
 
 /* ---------- Gallery ---------- */
 function buildGallery() {
   const frag = document.createDocumentFragment();
   for (const T of TEMPLATES) {
-    const a = el('a', 'tile'); a.href = '#' + T.id; a.dataset.go = T.id;
+    const tile = el('div', 'tile'), a = el('a', 'tile-open'); a.href = '#' + T.id; a.dataset.go = T.id;
     const mat = el('div', 'mat'), inner = el('div', 'mat-in'), c = el('canvas');
     c.style.width = Math.min(100, (T.mm[0] / T.mm[1]) / (4 / 3) * 100).toFixed(2) + '%';
     c.setAttribute('role', 'img'); c.setAttribute('aria-label', T.title + ' preview');
@@ -697,19 +1082,22 @@ function buildGallery() {
     const meta = el('div', 'tile-meta'), s = el('strong'), m = el('span');
     s.textContent = T.title;
     m.textContent = T.kind + ' \u00b7 ' + T.mm[0] + ' \u00d7 ' + T.mm[1] + ' mm';
-    meta.append(s, m); a.append(mat, meta); frag.append(a);
+    meta.append(s, m); a.append(mat, meta);
+    const acts = el('div', 'tile-acts'), use = el('a', 'btn primary'), edit = el('button', 'btn');
+    use.href = '#' + T.id; use.dataset.go = T.id; use.textContent = 'Add names'; use.setAttribute('aria-label', 'Add names to ' + T.title);
+    edit.type = 'button'; edit.dataset.design = T.id; edit.textContent = 'Edit template'; edit.setAttribute('aria-label', 'Edit the design of ' + T.title);
+    acts.append(use, edit); tile.append(a, acts); frag.append(tile);
     T.tile = c;
   }
   $('tiles').append(frag);
 
-  const sw = $('switch');
-  for (const T of TEMPLATES) {
-    const a = el('a'); a.href = '#' + T.id; a.dataset.go = T.id; a.textContent = T.title;
-    sw.append(a);
-  }
   for (const v of [{ id: 'card', title: 'Card' }].concat(MOCKUPS)) {
     const b = el('button'); b.type = 'button'; b.dataset.view = v.id; b.textContent = v.title;
     $('views').append(b);
+  }
+  for (const p of PROVINCES) {
+    const b = el('button'); b.type = 'button'; b.dataset.province = p.id; b.textContent = p.kh; b.lang = 'km'; b.title = p.en;
+    $('provinces').append(b);
   }
 }
 function drawTiles() {
@@ -719,7 +1107,7 @@ function drawTiles() {
 function refreshGallery() {
   const my = ++tick;
   drawTiles();
-  ensureFonts(TEMPLATES.flatMap(t => t.fonts), names()[0] || PLACEHOLDER)
+  ensureFonts(TEMPLATES.flatMap(fontsOf), TEMPLATES.map(inkOf).join(' '))
     .then(again => { if (again && my === tick && !current) drawTiles(); });
 }
 
@@ -746,23 +1134,24 @@ function drawSheet(redraw) {
   const sheet = $('sheet');
   while (sheet.children.length > list.length) sheet.lastChild.remove();
   while (sheet.children.length < list.length) sheet.append(makeCard());
+  const px = M ? PREVIEW_MOCKUP : list.length > MANY ? PREVIEW : layout === 'list' ? PREVIEW_LIST : PREVIEW_GRID;
   waiting = [];
   list.forEach(function (name, i) {
     const fig = sheet.children[i], c = fig.querySelector('canvas'), b = fig.querySelector('button');
-    const shows = (M ? M.id : 'card') + '\n' + T.id + '\n' + name;
+    const shows = (M ? M.id : 'card') + '\n' + px + '\n' + T.id + '\n' + rev + '\n' + name;
     if (redraw || c.shows !== shows) {
       c.shows = null;
-      waiting.push(function () { render(c, T, M, name, M ? PREVIEW_MOCKUP : PREVIEW); c.shows = shows; });
+      waiting.push(function () { render(c, T, M, name, px); c.shows = shows; });
     }
-    c.setAttribute('aria-label', T.title + ' for ' + name + (M ? ', shown in a photo' : ''));
+    c.setAttribute('aria-label', T.title + ' for ' + person(name).label + (M ? ', shown in a photo' : ''));
     fig.querySelector('.num').textContent = String(i + 1).padStart(2, '0');
-    fig.querySelector('.nm').textContent = real.length ? name : 'Preview';
+    fig.querySelector('.nm').textContent = real.length ? person(name).label : 'Preview';
     b.id = 'save-' + i; b.dataset.i = i;
     b.hidden = !saver || !real.length;
     b.disabled = working;
   });
   const n = real.length;
-  $('count').textContent = n === 0 ? 'No names yet. Type one per line.' : n === 1 ? '1 name, 1 card' : n + ' names, ' + n + ' cards';
+  $('count').textContent = n === 0 ? 'No names yet.' : n === 1 ? '1 name, 1 card' : n + ' names, ' + n + ' cards';
   $('hint').hidden = ta.value !== EXAMPLE;
   $('save-all').hidden = !saver || typeof JSZip === 'undefined';
   $('print').hidden = !canPrint || !!M;
@@ -772,18 +1161,13 @@ function drawSheet(redraw) {
 function refreshEditor() {
   const T = current; if (!T) return;
   const my = ++tick;
-  drawSheet();
-  ensureFonts(T.fonts, ta.value).then(again => { if (again && my === tick && current === T) drawSheet(true); });
+  drawSheet(); drawStage();
+  ensureFonts(fontsOf(T), inkOf(T)).then(again => { if (again && my === tick && current === T) { drawSheet(true); drawStage(); } });
 }
 function openEditor(T) {
-  const lay = sheetLayout(T);
   $('ed-title').textContent = T.title;
   $('ed-meta').textContent = T.kind + ' \u00b7 ' + T.mm[0] + ' \u00d7 ' + T.mm[1] + ' mm';
-  for (const a of $('switch').children) a.setAttribute('aria-current', a.dataset.go === T.id ? 'true' : 'false');
-  // on a phone the template buttons are one sideways row: bring the open template's button into the middle
-  const sw = $('switch'), cur = sw.querySelector('[aria-current="true"]');
-  if (cur) sw.scrollLeft += cur.getBoundingClientRect().left - sw.getBoundingClientRect().left - (sw.clientWidth - cur.offsetWidth) / 2;
-  $('sheet-note').textContent = 'Print lays out ' + (lay.per === 1 ? 'one card' : lay.per + ' cards') + ' per A4 sheet at real size.';
+  setDesigning(false, true);
   syncView(T);
   setStatus('');
   refreshEditor();
@@ -796,9 +1180,7 @@ function syncView(T) {
     b.hidden = !!m && !fits(m, T);
     b.setAttribute('aria-pressed', b.dataset.view === (M ? M.id : 'card') ? 'true' : 'false');
   }
-  $('views').hidden = !MOCKUPS.some(m => fits(m, T));
-  $('sheet').style.setProperty('--card-min', M ? '460px' : T.mm[0] >= 190 ? '340px' : '270px');
-  $('sheet-note').hidden = !canPrint || !!M;
+  $('views').hidden = designing || !MOCKUPS.some(m => fits(m, T));
 }
 function setView(v) {
   if (working || v === view) return;
@@ -806,6 +1188,613 @@ function setView(v) {
   try { localStorage.setItem(VIEW_KEY, v); } catch (e) {}
   remember();
   if (current) { syncView(current); setStatus(''); refreshEditor(); }
+}
+
+/* The province buttons. */
+function syncProvince() {
+  for (const b of $('provinces').children) b.setAttribute('aria-pressed', b.dataset.province === province ? 'true' : 'false');
+}
+function setProvince(v) {
+  if (working || v === province) return;
+  province = v;
+  try { localStorage.setItem(PROVINCE_KEY, v); } catch (e) {}
+  remember();
+  syncProvince();
+  rev++;
+  setStatus('');
+  refreshEditor();
+}
+
+/* The Grid / List buttons. */
+function syncLayout() {
+  for (const b of $('layouts').children) b.setAttribute('aria-pressed', b.dataset.layout === layout ? 'true' : 'false');
+  $('sheet').classList.toggle('list', layout === 'list');
+}
+function setLayout(v) {
+  if (v === layout) return;
+  layout = v;
+  try { localStorage.setItem(LAYOUT_KEY, v); } catch (e) {}
+  remember();
+  syncLayout();
+  drawSheet();
+}
+
+/* ---------- Edit template ----------
+   One large card with a frame over each item, worked like a design tool: drag a frame to move its item, drag a corner dot
+   to resize it, double-click a line of text to type on the card itself. The first row of tools adds text, pictures and
+   lines, steps back and forth through the changes (undo, redo) and resets the layout alone or everything. The second row
+   is about the selected item: its words, colour, typeface, size, place in the pile, a copy of it, and removing it. */
+let designing = false;   // true while the "Edit template" view is open
+let picked = null;       // id of the item that is selected
+const histories = {};    // per template: the earlier states of its changes (undo) and the ones undone (redo), newest last; kept until the page is closed
+const hist = T => histories[T.id] || (histories[T.id] = { undo: [], redo: [] });
+let drag = null, typing = false, tinting = false, frame = 0, serial = 0;
+let inlineId = null;     // id of the line of text that is being typed on the card itself
+const finePointer = !!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches);
+const NOTE = 'Drag anything to move it, or drag a corner dot to resize it. Double-click a line of text to type on the certificate, or tap it and use the box above. Changes are kept in this browser and apply to every name.';
+const note = t => { $('design-note').textContent = t || NOTE; };
+const sample = () => names()[0] || PLACEHOLDER;
+const editsOf = T => designs[T.id] || (designs[T.id] = {});
+const editOf = (T, id) => editsOf(T)[id] || (editsOf(T)[id] = {});
+const itemOf = (T, id) => itemsOf(T).find(it => it.id === id) || null;
+/* True when something was moved, resized, removed or put in front or behind: the changes "Reset layout" puts back. A reworded or recoloured line alone is not layout. */
+const hasLayout = T => Object.values(designs[T.id] || NONE).some(e => e.dx || e.dy || (e.s && e.s !== 1) || e.off || e.z);
+const partners = (T, it) => (it.with || []).map(id => itemOf(T, id)).filter(Boolean);
+const newId = p => p + Date.now().toString(36) + (serial++).toString(36);
+/* An item and what belongs with it move as one, whichever of them is grabbed: the QuickBooks mark with its word, the medal with the word inside it. */
+function groupOf(T, it) {
+  const owner = it.with ? it : T.items.find(o => o.with && o.with.indexOf(it.id) >= 0) || it;
+  return [owner].concat(partners(T, owner));
+}
+/* Every letter a template may have to draw and every font it may need, so the right fonts are loaded first. */
+const inkOf = T => ta.value + ' ' + TITLES.map(t => t[1] + ' ' + t[2]).join(' ') + ' ' + itemsOf(T).map(it => it.t && !it.isName ? wording(T, it, (designs[T.id] || NONE)[it.id] || NONE) || '' : '').join(' ');
+function fontsOf(T) {
+  const E = designs[T.id] || NONE, list = T.fonts.slice();
+  for (const it of itemsOf(T)) if (it.t) { const t = styled(it, E[it.id] || NONE, 1); if (t.courtesy) list.push('400 30px ' + t.courtesy); list.push((t.style ? t.style + ' ' : '') + t.weight + ' 30px ' + t.family); }
+  return Array.from(new Set(list));
+}
+
+function saveDesigns() {
+  for (const id of Object.keys(designs)) {
+    for (const k of Object.keys(designs[id])) {
+      const e = designs[id][k];
+      if (k === '+') { if (!e.length) delete designs[id][k]; continue; }
+      if (!e.dx) delete e.dx; if (!e.dy) delete e.dy; if (e.s === 1) delete e.s; if (!e.z) delete e.z;
+      if (!Object.keys(e).length) delete designs[id][k];
+    }
+    if (!Object.keys(designs[id]).length) delete designs[id];
+  }
+  try { localStorage.setItem(DESIGN_KEY, JSON.stringify(designs)); } catch (e) {}
+}
+/* Call before a change. before is the state to go back to, when the change has already begun (a drag). */
+function keepForUndo(before) {
+  const h = hist(current);
+  h.undo.push(before || JSON.stringify(designs[current.id] || {}));
+  if (h.undo.length > 80) h.undo.shift();
+  h.redo.length = 0;       // a new change ends what could be redone
+}
+function changed() { rev++; saveDesigns(); drawStage(); syncTools(); }
+/* After a change that may need a font that is not loaded yet. */
+function andFonts(T) { ensureFonts(fontsOf(T), inkOf(T)).then(function (again) { if (again) { rev++; drawStage(); } }); }
+
+function drawStage() {
+  const T = current;
+  if (!T || !designing) return;
+  const cssW = $('stage').clientWidth || 700;
+  paint($('stage-canvas'), T, sample(), Math.round(cssW * Math.min(2, window.devicePixelRatio || 1)));
+  placeFrames();
+}
+/* Phones only: the certificate whole, or large enough to grab its parts, which then scrolls sideways and starts at the selected item. */
+function zoomStage(on) {
+  const w = $('stage').parentNode;
+  w.classList.toggle('zoomed', on);
+  $('zoom').textContent = on ? 'Show whole certificate' : 'Zoom in';
+  drawStage();
+  const h = on && $('overlay').querySelector('.h.on');
+  w.scrollLeft = !on ? 0 : (h ? h.offsetLeft + h.offsetWidth / 2 : $('stage').clientWidth / 2) - w.clientWidth / 2;
+}
+/* One frame per item that shows something. Large items go underneath, so small ones on top of them stay reachable.
+   The four corner dots sit on the selected item's frame. */
+function placeFrames() {
+  const T = current, ov = $('overlay'), E = designs[T.id] || NONE, U = T.box[0], V = T.box[1], pad = U / 190, name = sample(), live = [], items = itemsOf(T);
+  let sel = null;
+  for (const h of Array.from(ov.querySelectorAll('.h'))) if (!items.some(it => it.id === h.dataset.id)) h.remove();
+  for (const it of items) {
+    const e = E[it.id] || NONE, b = e.off ? null : itemBox(T, it, e, name);
+    let h = ov.querySelector('.h[data-id="' + it.id + '"]');
+    if (!b) { if (h) h.remove(); continue; }
+    if (!h) { h = el('button', 'h'); h.type = 'button'; h.dataset.id = it.id; ov.append(h); }
+    h.setAttribute('aria-label', it.label + (it.isName ? ', filled from your names' : ''));
+    h.style.left = (b[0] - pad) / U * 100 + '%';
+    h.style.top = (b[1] - pad) / V * 100 + '%';
+    h.style.width = (b[2] + 2 * pad) / U * 100 + '%';
+    h.style.height = (b[3] + 2 * pad) / V * 100 + '%';
+    h.classList.toggle('on', it.id === picked);
+    if (it.id === picked) sel = b;
+    live.push([h, b[2] * b[3]]);
+  }
+  live.sort((p, q) => q[1] - p[1]).forEach(function (p, i) { p[0].style.zIndex = i + 1; });
+  for (const g of ov.querySelectorAll('.grip')) {
+    g.hidden = !sel;
+    if (!sel) continue;
+    g.style.left = (g.dataset.grip[1] === 'w' ? sel[0] - pad : sel[0] + sel[2] + pad) / U * 100 + '%';
+    g.style.top = (g.dataset.grip[0] === 'n' ? sel[1] - pad : sel[1] + sel[3] + pad) / V * 100 + '%';
+  }
+  placeInline();
+}
+function syncTools() {
+  const T = current, it = T && picked ? itemOf(T, picked) : null, e = it ? (designs[T.id] || NONE)[it.id] || NONE : NONE, box = $('el-text');
+  const words = !!(it && it.t), look = words ? styled(it, e, 1) : null, tint = words ? look.fill : it && it.tint ? e.fill || it.tint : null;
+  $('el-label').textContent = !it ? 'Tap something on the certificate' : it.isName ? it.label + ': filled in from your list' : it.label;
+  box.disabled = !words || !!it.isName;
+  if (document.activeElement !== box) box.value = !words ? '' : it.isName ? nameOn(it, sample()) : wording(T, it, e);
+  $('el-colour').disabled = tint == null;
+  $('el-colour').value = hex6(tint);
+  $('el-swatch').classList.toggle('off', tint == null);
+  $('el-font').disabled = !words;
+  const face = words ? e.font || it.font || '' : '', menu = $('el-font'), off = menu.querySelector('[value="-"]');
+  if (off) off.remove();
+  if (OWN[face]) menu.append(option('-', 'Remove this font\u2026'));
+  menu.value = FONT[face] ? face : '';
+  $('el-bold').disabled = !words;
+  $('el-bold').setAttribute('aria-pressed', words && look.weight >= 600 ? 'true' : 'false');
+  $('el-smaller').disabled = $('el-bigger').disabled = $('el-front').disabled = $('el-back').disabled = !it;
+  $('el-copy').disabled = !it || !(it.added || (words && !it.isName));
+  $('el-remove').disabled = !it || !!it.isName;
+  const h = T ? hist(T) : null;
+  $('undo').disabled = !h || !h.undo.length;
+  $('redo').disabled = !h || !h.redo.length;
+  $('reset-layout').disabled = !T || !hasLayout(T);
+  $('reset-design').disabled = !T || !designs[T.id];
+}
+function pick(id) {
+  if (id === picked) return;
+  picked = id; typing = tinting = false;
+  if (current && designing) placeFrames();
+  syncTools();
+}
+
+function startDrag(e) {
+  const T = current, grip = e.target.closest && e.target.closest('.grip'), h = e.target.closest && e.target.closest('.h');
+  if (!T || e.target === $('inline')) return;
+  let it = grip ? itemOf(T, picked) : h ? itemOf(T, h.dataset.id) : null, under = null, hold = h;
+  if (!it) { if (!grip) pick(null); return; }
+  if (!grip && picked && it.id !== picked) {
+    // a press inside the selected item's frame holds on to that item, even where a smaller one lies over it; a plain click still selects the one on top
+    const own = $('overlay').querySelector('.h.on'), q = own && own.getBoundingClientRect(), mine = itemOf(T, picked);
+    if (q && mine && e.clientX >= q.left && e.clientX <= q.right && e.clientY >= q.top && e.clientY <= q.bottom) { under = it.id; it = mine; hold = own; }
+  }
+  const before = JSON.stringify(designs[T.id] || {}), b = itemBox(T, it, (designs[T.id] || NONE)[it.id] || NONE, sample()), r = $('overlay').getBoundingClientRect(), k = T.box[0] / r.width;
+  if (grip) {                                // a corner dot: the item grows or shrinks as the pointer moves away from or towards its middle
+    if (e.button || !b) return;
+    const cx = r.left + (b[0] + b[2] / 2) / k, cy = r.top + (b[1] + b[3] / 2) / k;
+    drag = { id: e.pointerId, size: true, item: it.id, x: e.clientX, y: e.clientY, cx: cx, cy: cy, far: Math.max(4, Math.hypot(e.clientX - cx, e.clientY - cy)), before: before, moved: false };
+    try { grip.setPointerCapture(e.pointerId); } catch (err) {}
+    return;
+  }
+  pick(it.id);
+  try { hold.focus({ preventScroll: true }); } catch (err) {}
+  if (e.button) return;
+  drag = {
+    id: e.pointerId, x: e.clientX, y: e.clientY, k: k, before: before, moved: false, under: under,
+    mid: b ? b[0] + b[2] / 2 : T.box[0] / 2,
+    parts: groupOf(T, it).map(function (p) { const d = editOf(T, p.id); return { e: d, dx: d.dx || 0, dy: d.dy || 0 }; })
+  };
+  try { h.setPointerCapture(e.pointerId); } catch (err) {}
+}
+function moveDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 4) return;       // a tap is not a move
+  drag.moved = true;
+  if (drag.size) {
+    const T = current;
+    designs[T.id] = JSON.parse(drag.before);
+    const it = itemOf(T, drag.item);
+    if (it) scaleBy(T, it, Math.max(4, Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy)) / drag.far);
+  } else {
+    let dx = (e.clientX - drag.x) * drag.k;
+    const dy = (e.clientY - drag.y) * drag.k, centre = current.box[0] / 2, near = Math.abs(drag.mid + dx - centre) < 6 * drag.k;
+    if (near) dx = centre - drag.mid;                    // snaps to the middle of the page
+    $('guide').hidden = !near;
+    for (const p of drag.parts) { p.e.dx = p.dx + dx; p.e.dy = p.dy + dy; }
+  }
+  rev++;
+  if (!frame) frame = requestAnimationFrame(function () { frame = 0; drawStage(); });
+}
+function endDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  drag = null;
+  $('guide').hidden = true;
+  if (d.moved) { keepForUndo(d.before); changed(); }
+  else { saveDesigns(); if (d.under) pick(d.under); }
+}
+/* Arrow keys move the selected item a little (with Shift, more). Delete removes it. Enter starts typing on it. */
+function nudge(e) {
+  const h = e.target.closest && e.target.closest('.h'), T = current, it = h && T && itemOf(T, picked || h.dataset.id);      // the selected item, which is not always the frame that has the focus
+  if (!it) return;
+  const step = (e.shiftKey ? 10 : 1) * T.box[0] / 1485;
+  const d = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+  if (d) {
+    e.preventDefault();
+    keepForUndo();
+    for (const p of groupOf(T, it)) { const c = editOf(T, p.id); c.dx = (c.dx || 0) + d[0]; c.dy = (c.dy || 0) + d[1]; }
+    changed();
+  } else if ((e.key === 'Delete' || e.key === 'Backspace') && !it.isName) { e.preventDefault(); removePicked(); }
+  else if (e.key === 'Enter' && it.t && !it.isName) { e.preventDefault(); startInline(); }
+}
+const anchorOf = (it, e) => it.t ? [it.t.x + (e.dx || 0), it.t.y + (e.dy || 0)] : [it.box[0] + it.box[2] / 2 + (e.dx || 0), it.box[1] + it.box[3] / 2 + (e.dy || 0)];
+/* Makes an item f times its size, within sensible limits. What moves with it keeps its place inside it. */
+function scaleBy(T, it, f) {
+  const e = editOf(T, it.id), s = Math.min(10, Math.max(0.1, (e.s || 1) * f)), k = s / (e.s || 1), c = anchorOf(it, e);
+  for (const p of partners(T, it)) {
+    const d = editOf(T, p.id), a = anchorOf(p, d);
+    d.dx = (d.dx || 0) + (a[0] - c[0]) * (k - 1);
+    d.dy = (d.dy || 0) + (a[1] - c[1]) * (k - 1);
+    d.s = (d.s || 1) * k;
+  }
+  e.s = s;
+}
+function resize(f) {
+  const T = current, it = T && itemOf(T, picked);
+  if (!it) return;
+  keepForUndo();
+  scaleBy(T, it, f);
+  changed();
+}
+/* Something the person added goes for good; a part of the template is only switched off. */
+function dropItem(T, it) {
+  const E = editsOf(T);
+  if (it.added) { E['+'] = (E['+'] || []).filter(a => a.id !== it.id); delete E[it.id]; }
+  else editOf(T, it.id).off = true;
+}
+function removePicked() {
+  const T = current, it = T && itemOf(T, picked);
+  if (!it || it.isName) return;
+  endInline(true);
+  keepForUndo();
+  dropItem(T, it);
+  picked = null;
+  changed();
+}
+function retype(v) {
+  const T = current, it = T && itemOf(T, picked);
+  if (!it || !it.t || it.isName) return;
+  if (!typing) { keepForUndo(); typing = true; }
+  const e = editOf(T, it.id);
+  if (v === wording(T, it, NONE)) delete e.text; else e.text = v;
+  changed();
+  andFonts(T);
+}
+/* Colour, bold and typeface. sliding is true while a colour is being picked, so the whole pick is one step to undo. */
+function setLook(key, value, sliding) {
+  const T = current, it = T && itemOf(T, picked);
+  if (!it) return;
+  if (!(sliding && tinting)) keepForUndo();
+  tinting = !!sliding;
+  const e = editOf(T, it.id);
+  if (value == null) delete e[key]; else e[key] = value;
+  changed();
+  andFonts(T);
+}
+/* Puts the selected item, and what belongs with it, in front of everything else or behind it. */
+function pile(front) {
+  const T = current, it = T && itemOf(T, picked);
+  if (!it) return;
+  const E = designs[T.id] || NONE, zs = itemsOf(T).map(o => (E[o.id] || NONE).z || 0), z = front ? Math.max.apply(null, zs) + 1 : Math.min.apply(null, zs) - 1;
+  keepForUndo();
+  for (const p of groupOf(T, it)) editOf(T, p.id).z = z;
+  changed();
+}
+
+/* ---- Adding things ---- */
+function addItem(a, edit) {
+  const T = current, E = editsOf(T);
+  keepForUndo();
+  (E['+'] || (E['+'] = [])).push(a);
+  if (edit) E[a.id] = edit;
+  picked = a.id; typing = tinting = false;
+  note();
+  changed();
+  andFonts(T);
+}
+function addText() {
+  const T = current;
+  if (!T) return;
+  endInline();
+  const U = T.box[0], V = T.box[1], n = ((designs[T.id] || NONE)['+'] || []).length % 6;
+  addItem({ id: newId('a'), kind: 'text', x: U / 2, y: V * (0.3 + 0.07 * n), size: U * 0.026, text: 'New text', fill: '#1a222a', bold: false, font: 'serif', anchor: 'middle', baseline: 'middle' });
+  startInline();
+}
+function addLine() {
+  const T = current;
+  if (!T) return;
+  endInline();
+  const U = T.box[0], V = T.box[1], n = ((designs[T.id] || NONE)['+'] || []).length % 6;
+  addItem({ id: newId('a'), kind: 'line', x: U / 2, y: V * (0.6 + 0.04 * n), w: U * 0.24, thick: U / 990, fill: '#1a222a' });
+}
+/* A picture is made smaller if it is very large, kept in the browser, and placed in the middle of the card. */
+function addPicture(file) {
+  const T = current, fail = () => note('That file could not be read as a picture. Try a PNG or JPG file.');
+  if (!T || !file) return;
+  endInline();
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onerror = function () { URL.revokeObjectURL(url); fail(); };
+  img.onload = function () {
+    URL.revokeObjectURL(url);
+    const W = img.naturalWidth, H = img.naturalHeight, k = Math.min(1, 1400 / Math.max(W, H)), c = document.createElement('canvas');
+    if (!W || !H || current !== T || !designing) { if (!W || !H) fail(); return; }
+    c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+    const x = c.getContext('2d'), pid = newId('p');
+    x.imageSmoothingQuality = 'high';
+    x.drawImage(img, 0, 0, c.width, c.height);
+    let data;
+    try { data = c.toDataURL('image/webp', 0.92); if (data.indexOf('data:image/webp') !== 0) data = c.toDataURL('image/png'); } catch (e) { fail(); return; }
+    try { localStorage.setItem(PIC_KEY + pid, data); } catch (e) { note('This picture is too large to keep in this browser. Try a smaller one.'); return; }
+    const kept = new Image();
+    kept.onerror = fail;
+    kept.onload = function () {
+      if (current !== T || !designing) return;
+      PICS[pid] = kept;
+      const U = T.box[0], V = T.box[1], w = Math.min(U * 0.3, V * 0.4 * W / H);
+      addItem({ id: newId('a'), kind: 'pic', pic: pid, x: U / 2, y: V / 2, w: w, h: w * H / W });
+    };
+    kept.src = data;
+  };
+  img.src = url;
+}
+/* A copy of the selected item, a little down and to the right. A line of the template's own wording is copied as added text that looks the same. */
+function copyPicked() {
+  const T = current, it = T && itemOf(T, picked);
+  if (!it || !(it.added || (it.t && !it.isName))) return;
+  endInline();
+  const E = editsOf(T), e = E[it.id] || NONE, step = T.box[0] * 0.015, id = newId('a');
+  if (it.added) {
+    const edit = JSON.parse(JSON.stringify(e));
+    edit.dx = (e.dx || 0) + step; edit.dy = (e.dy || 0) + step;
+    addItem(Object.assign({}, (E['+'] || []).find(a => a.id === it.id), { id: id }), edit);
+  } else {
+    const t = styled(it, e, e.s || 1), text = wording(T, it, e);
+    const font = FONTS.find(f => firstFace(f.family) === firstFace(t.family));
+    addItem({ id: id, kind: 'text', x: t.x + (e.dx || 0) + step, y: t.y + (e.dy || 0) + step, size: fitText(t, text).size, text: text, fill: hex6(t.fill), bold: t.weight >= 600,
+              font: font ? font.id : /sans/i.test(t.family.split(',')[0]) ? 'sans' : 'serif', anchor: t.anchor === 'start' ? 'start' : 'middle', baseline: t.baseline === 'middle' ? 'middle' : 'alphabetic' });
+  }
+}
+
+/* ---- Typing on the card itself ----
+   A text box with invisible letters lies exactly over the line: it takes the typing and shows the cursor, while the card
+   underneath shows the letters as they will really look. */
+function startInline() {
+  const T = current, it = T && itemOf(T, picked), box = $('inline'), field = $('el-text');
+  if (!it || !it.t || it.isName) return;
+  if (!finePointer) { field.focus(); field.select(); return; }      // on a touch screen the box above is used: it is large enough not to make the page zoom
+  const e = (designs[T.id] || NONE)[it.id] || NONE;
+  inlineId = it.id;
+  box.value = wording(T, it, e);
+  box.hidden = false;
+  placeInline();
+  box.focus(); box.select();
+}
+function placeInline() {
+  const T = current, box = $('inline');
+  if (!inlineId) return;
+  const it = T && designing ? itemOf(T, inlineId) : null;
+  if (!it) { endInline(true); return; }
+  const e = (designs[T.id] || NONE)[it.id] || NONE, t = styled(it, e, e.s || 1), f = fitText(t, box.value || ' ');
+  const U = T.box[0], V = T.box[1], px = $('overlay').clientWidth / U, pad = U / 190, w = Math.max(f.width, f.size * 0.4) + 2 * pad;
+  const x = t.x + (e.dx || 0), y = t.y + (e.dy || 0);
+  box.style.left = (t.anchor === 'start' ? x - pad : x - w / 2) / U * 100 + '%';
+  box.style.top = (y - f.up - pad) / V * 100 + '%';
+  box.style.width = w / U * 100 + '%';
+  box.style.height = (f.up + f.down + 2 * pad) / V * 100 + '%';
+  box.style.font = (t.style ? t.style + ' ' : '') + t.weight + ' ' + f.size * px + 'px/1 ' + t.family;
+  box.style.padding = '0 ' + pad * px + 'px';
+  box.style.textAlign = t.anchor === 'start' ? 'left' : 'center';
+}
+/* Typing is over. Added text that was left empty is taken away again, unless keep is true. */
+function endInline(keep) {
+  const T = current, id = inlineId, box = $('inline');
+  if (!id) return;
+  inlineId = null; typing = false;
+  box.hidden = true;
+  const it = T && itemOf(T, id);
+  if (!keep && it && it.added && !box.value.trim()) { dropItem(T, it); if (picked === id) picked = null; changed(); }
+}
+
+/* Undo and redo swap the template's changes with the state before or after: the newest of from is shown, and what was showing goes on to.
+   A reset is one more change, so Undo brings back what it cleared. */
+function stepHistory(from, to) {
+  const T = current;
+  if (!T || !from.length) return;
+  endInline(true);
+  to.push(JSON.stringify(designs[T.id] || {}));
+  const E = JSON.parse(from.pop());
+  if (Object.keys(E).length) designs[T.id] = E; else delete designs[T.id];
+  typing = tinting = false;
+  if (picked && (!itemOf(T, picked) || (E[picked] || NONE).off)) picked = null;      // what was selected is not on the card any more
+  if (document.activeElement === $('el-text')) $('el-text').blur();
+  changed();
+  andFonts(T);
+}
+function undo() { if (current) { const h = hist(current); stepHistory(h.undo, h.redo); } }
+function redo() { if (current) { const h = hist(current); stepHistory(h.redo, h.undo); } }
+/* Puts every piece back in its place, size and order, and brings back what was removed. Words, colours and typefaces stay, and so does what was added. */
+function resetLayout() {
+  const T = current;
+  if (!T || !hasLayout(T)) return;
+  endInline(true);
+  keepForUndo();
+  for (const e of Object.values(designs[T.id])) { delete e.dx; delete e.dy; delete e.s; delete e.off; delete e.z; }
+  typing = tinting = false;
+  changed();
+}
+/* Puts everything back as the template came: places, sizes, removed pieces, wording and looks. What was added goes too. */
+function resetDesign() {
+  const T = current;
+  if (!T || !designs[T.id]) return;
+  endInline(true);
+  keepForUndo();
+  delete designs[T.id];
+  picked = null; typing = tinting = false;
+  changed();
+}
+/* Keys that work anywhere on the page while the design is edited, except inside a box that is being typed in: Ctrl or ⌘ + D copies,
+   Escape lets go of the selection, Delete removes it. (Undo and redo have their own listener, set up in start.) */
+function keys(e) {
+  if (!designing || !current) return;
+  if (e.target === $('inline')) { if (e.key === 'Enter' || e.key === 'Escape') { e.preventDefault(); e.target.blur(); } return; }
+  const tag = e.target && e.target.tagName, cmd = (e.metaKey || e.ctrlKey) && !e.altKey;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+  if (cmd && (e.code === 'KeyD' || /^d$/i.test(e.key))) { e.preventDefault(); copyPicked(); }      // the key's place is used too, because a Khmer keyboard sends a Khmer letter
+  else if (e.key === 'Escape') pick(null);
+  else if ((e.key === 'Delete' || e.key === 'Backspace') && !cmd && picked && !(e.target.closest && e.target.closest('.h'))) { e.preventDefault(); removePicked(); }
+}
+/* Opens or closes the view. quiet leaves the cards alone, for when the caller draws them itself. */
+function setDesigning(on, quiet) {
+  endInline(true);
+  designing = !!on && !!current;
+  picked = null; typing = tinting = false; drag = null;
+  $('designer').hidden = !designing;
+  $('sheet').hidden = designing;
+  $('edit-design').hidden = $('layouts').hidden = designing;
+  $('workbench').classList.toggle('designing', designing);
+  $('guide').hidden = true;
+  for (const h of Array.from($('overlay').querySelectorAll('.h'))) h.remove();
+  for (const g of $('overlay').querySelectorAll('.grip')) g.hidden = true;
+  if (current) $('views').hidden = designing || !MOCKUPS.some(m => fits(m, current));
+  $('provinces').hidden = designing || !current || !current.byProvince;
+  if (designing) {
+    note();
+    syncTools();
+    zoomStage(false);      // this draws the card
+    const r = $('designer').getBoundingClientRect();
+    if (r.top < 0 || r.top > window.innerHeight * 0.6) $('designer').scrollIntoView({ block: 'start' });
+  } else if (current && !quiet) drawSheet();
+}
+
+/* Keeps only what makes sense from the changes stored in the browser, so an old or damaged entry can never break a card. */
+function cleanSpec(a) {
+  const num = Number.isFinite, hex = v => typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v);
+  if (!a || typeof a !== 'object' || typeof a.id !== 'string' || !/^a[a-z0-9]{1,24}$/.test(a.id) || !num(a.x) || !num(a.y)) return null;
+  if (a.kind === 'text' && num(a.size) && a.size > 0)
+    return { id: a.id, kind: 'text', x: a.x, y: a.y, size: Math.min(4000, a.size), text: typeof a.text === 'string' ? a.text.slice(0, 400) : '', fill: hex(a.fill) ? a.fill.toLowerCase() : '#1a222a',
+             bold: a.bold === true, font: knownFont(a.font) ? a.font : 'serif', anchor: a.anchor === 'start' ? 'start' : 'middle', baseline: a.baseline === 'alphabetic' ? 'alphabetic' : 'middle' };
+  if (a.kind === 'pic' && typeof a.pic === 'string' && /^p[a-z0-9]{1,24}$/.test(a.pic) && num(a.w) && a.w > 0 && num(a.h) && a.h > 0)
+    return { id: a.id, kind: 'pic', pic: a.pic, x: a.x, y: a.y, w: a.w, h: a.h };
+  if (a.kind === 'line' && num(a.w) && a.w > 0 && num(a.thick) && a.thick > 0)
+    return { id: a.id, kind: 'line', x: a.x, y: a.y, w: a.w, thick: a.thick, fill: hex(a.fill) ? a.fill.toLowerCase() : '#1a222a' };
+  return null;
+}
+function cleanDesigns(raw) {
+  const out = {};
+  if (!raw || typeof raw !== 'object') return out;
+  for (const T of TEMPLATES) {
+    const E = raw[T.id], mine = {}, plus = [];
+    if (!E || typeof E !== 'object') continue;
+    for (const a of Array.isArray(E['+']) ? E['+'].slice(0, 80) : []) {
+      const spec = cleanSpec(a);
+      if (spec && !plus.some(p => p.id === spec.id) && !T.items.some(it => it.id === spec.id)) plus.push(spec);
+    }
+    if (plus.length) mine['+'] = plus;
+    for (const it of T.items.concat(plus.map(a => made(T, a)))) {
+      const e = E[it.id], c = {};
+      if (!e || typeof e !== 'object') continue;
+      if (Number.isFinite(e.dx)) c.dx = e.dx;
+      if (Number.isFinite(e.dy)) c.dy = e.dy;
+      if (Number.isFinite(e.s) && e.s > 0) c.s = Math.min(10, Math.max(0.1, e.s));
+      if (typeof e.text === 'string' && it.t && !it.isName) c.text = e.text.slice(0, 400);
+      if (typeof e.fill === 'string' && /^#[0-9a-f]{6}$/i.test(e.fill) && (it.t || it.tint)) c.fill = e.fill.toLowerCase();
+      if (typeof e.bold === 'boolean' && it.t) c.bold = e.bold;
+      if (typeof e.font === 'string' && knownFont(e.font) && it.t) c.font = e.font;
+      if (Number.isFinite(e.z) && e.z) c.z = Math.max(-1e6, Math.min(1e6, Math.round(e.z)));
+      if (e.off === true && !it.isName && !it.added) c.off = true;
+      if (Object.keys(c).length) mine[it.id] = c;
+    }
+    if (Object.keys(mine).length) out[T.id] = mine;
+  }
+  return out;
+}
+/* The Font menu: the typefaces in their groups, then a way to add a font file. For a line in one of the person's own fonts,
+   syncTools() adds a way to remove that font. */
+function option(value, text) { const o = el('option'); o.value = value; o.textContent = text; return o; }
+function fillFontMenu() {
+  const menu = $('el-font');
+  menu.replaceChildren(option('', 'Font'));
+  for (const g of FONT_GROUPS) {
+    const list = FONTS.filter(f => f.group === g);
+    if (!list.length) continue;
+    const box = el('optgroup');
+    box.label = g;
+    list.forEach(f => box.append(option(f.id, f.name)));
+    menu.append(box);
+  }
+  menu.append(option('+', 'Add a font file (TTF)\u2026'));
+  syncTools();
+}
+/* True when a font has Khmer letters of its own: they then come out the same whichever font stands behind it. Old Khmer fonts such as
+   Limon draw them in place of Latin letters, and cannot show Khmer typed today. */
+async function hasKhmer(id) {
+  const behind = '"Noto Serif Khmer"', wide = (family, text) => { meter.font = '200px ' + family; return meter.measureText(text).width; };
+  try { await document.fonts.load('200px ' + behind, '\u1780\u1798\u179f\u17a0'); } catch (e) {}
+  meter.save();
+  const own = ['\u1780', '\u1798', '\u179f\u17a0'].every(text => wide('"ntm-' + id + '"', text) === wide('"ntm-' + id + '",' + behind, text));
+  meter.restore();
+  return own;
+}
+/* Adds font files to the menu. When a line of text is selected, it is set in the new font at once. */
+async function addFonts(files) {
+  const T = current, said = [];
+  let last = null;
+  for (const file of files) {
+    const name = file.name.replace(/\.[^.]*$/, '').replace(/[_\s]+/g, ' ').trim().slice(0, 60) || 'My font';
+    const old = FONTS.find(f => OWN[f.id] && f.name === name);      // the same file again takes the place of the first
+    const rec = { id: old ? old.id : newId('u'), name: name, data: null };
+    try { rec.data = await file.arrayBuffer(); await useFont(rec); } catch (e) { said.push('\u201c' + file.name + '\u201d could not be read as a font. Use a TTF or OTF file.'); continue; }
+    last = rec.id;
+    let kept = true;
+    try { await fontStore('readwrite', store => store.put(rec)); } catch (e) { kept = false; }
+    said.push('\u201c' + name + '\u201d is now in the Font menu.'
+      + (kept ? '' : ' It could not be kept in this browser, so add it again next time.')
+      + (await hasKhmer(rec.id) ? '' : ' It has no Khmer Unicode letters, so Khmer words will show in another font.'));
+  }
+  if (last) { rev++; fillFontMenu(); }
+  if (current !== T || !designing) return;
+  const it = last && picked && itemOf(T, picked);
+  if (it && it.t) setLook('font', last); else drawStage();
+  if (said.length) note(said.join(' '));
+}
+function removeFont(id) {
+  const f = FONTS.find(x => x.id === id);
+  if (!f || !OWN[id] || !window.confirm('Remove the font \u201c' + f.name + '\u201d? Lines that use it go back to their first font.')) return;
+  document.fonts.delete(OWN[id]);
+  delete OWN[id]; delete FONT[id]; delete ONE_WEIGHT[id];
+  FONTS.splice(FONTS.indexOf(f), 1);
+  fontStore('readwrite', store => store.delete(id)).catch(function () {});
+  rev++;
+  fillFontMenu();
+  drawStage();
+}
+/* Loads the added pictures that the designs use, and forgets the ones nothing uses any more. With keep, none is forgotten: another tab may still bring one back with undo. */
+function loadPics(keep) {
+  const want = Object.create(null);
+  for (const id of Object.keys(designs)) for (const a of designs[id]['+'] || []) if (a.kind === 'pic') want[a.pic] = true;
+  try {
+    if (!keep) for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(PIC_KEY) === 0 && !want[k.slice(PIC_KEY.length)]) localStorage.removeItem(k);
+    }
+  } catch (e) {}
+  return Promise.all(Object.keys(want).map(function (pid) {
+    return new Promise(function (done) {
+      let data = null;
+      try { data = localStorage.getItem(PIC_KEY + pid); } catch (e) {}
+      if (!data || data.indexOf('data:image/') !== 0) { done(); return; }
+      const img = new Image();
+      img.onload = function () { PICS[pid] = img; done(); };
+      img.onerror = done;
+      img.src = data;
+    });
+  }));
 }
 
 /* ---------- Views ---------- */
@@ -825,7 +1814,7 @@ function go(id) {
 
 /* ---------- Output ---------- */
 function fileName(i, name, tail) {
-  const safe = name.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'card';
+  const P = person(name), safe = (P.kh + ' ' + P.en).replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim().replace(/\s+/g, '-').slice(0, 60) || 'card';
   return String(i + 1).padStart(2, '0') + '-' + safe + (tail || '') + '.png';
 }
 function anchorSave(filename, blob) {
@@ -844,9 +1833,9 @@ async function saveOne(i) {
   const M = mockupFor(T);
   setWorking(true);
   try {
-    await ensureFonts(T.fonts, ta.value);
+    await ensureFonts(fontsOf(T), inkOf(T));
     await saver(fileName(i, list[i], M && '-mockup'), await renderBlob(T, list[i], M));
-    setStatus('Saved the ' + (M ? 'mockup' : 'card') + ' for ' + list[i] + '.');
+    setStatus('Saved the ' + (M ? 'mockup' : 'card') + ' for ' + person(list[i]).label + '.');
   } catch (e) { saveFailed(e); }
   setWorking(false);
 }
@@ -856,7 +1845,7 @@ async function saveAll() {
   const M = mockupFor(T), what = M ? 'mockup' : 'card';
   setWorking(true);
   try {
-    await ensureFonts(T.fonts, ta.value);
+    await ensureFonts(fontsOf(T), inkOf(T));
     const zip = new JSZip();
     for (let i = 0; i < list.length; i++) {
       setStatus('Drawing ' + what + ' ' + (i + 1) + ' of ' + list.length + '\u2026');
@@ -875,7 +1864,7 @@ async function printAll() {
   setWorking(true);
   const area = $('print-area'), lay = sheetLayout(T), urls = [];
   try {
-    await ensureFonts(T.fonts, ta.value);
+    await ensureFonts(fontsOf(T), inkOf(T));
     area.replaceChildren();
     $('page-style').textContent = '@page{size:A4 ' + lay.orient + ';margin:' + lay.margin + 'mm}';
     for (let i = 0; i < list.length; i++) {
@@ -883,7 +1872,7 @@ async function printAll() {
       const url = URL.createObjectURL(await renderBlob(T, list[i]));
       urls.push(url);
       const img = new Image();
-      img.alt = list[i];
+      img.alt = person(list[i]).label;
       if (lay.full) {
         // a hair under the page so rounding never pushes a card onto a blank sheet
         img.style.cssText = 'display:block;width:' + (T.mm[0] - 0.6) + 'mm;height:auto;margin:0 auto;' + (i < list.length - 1 ? 'break-after:page;page-break-after:always' : '');
@@ -906,21 +1895,55 @@ async function printAll() {
 }
 
 /* ---------- Boot ---------- */
-function remember() {
+/* The names are written only when the person changes them, so a page left open in another tab never puts an older list back. */
+function saveNames() {
   try { localStorage.setItem(KEY, ta.value); } catch (e) {}
-  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ names: ta.value, view: view })); } catch (e) {}
+  remember();
+}
+/* When the names or a template are changed in another tab, this one follows. It only reads here, and never writes. */
+function follow(e) {
+  if (e.key === KEY && e.newValue !== null && e.newValue !== ta.value) {
+    ta.value = e.newValue;
+    $('clear-names').disabled = !ta.value.trim();
+  } else if (e.key === DESIGN_KEY) {
+    endInline(true);
+    try { designs = cleanDesigns(JSON.parse(e.newValue || '{}')); } catch (x) { return; }
+    for (const id of Object.keys(histories)) delete histories[id];      // the steps kept for undo belong to the version that was replaced
+    drag = null; typing = tinting = false;
+    if (document.activeElement === $('el-text')) $('el-text').blur();
+    if (picked && current && (!itemOf(current, picked) || ((designs[current.id] || NONE)[picked] || NONE).off)) picked = null;
+    picsReady = loadPics(true); ownReady = loadOwnFonts();
+  } else return;
+  Promise.all([picsReady, ownReady]).then(function () { rev++; if (current) { refreshEditor(); if (designing) syncTools(); } else refreshGallery(); });
+}
+function remember() {
+  try { if (window.claude && window.claude.hot && window.claude.hot.snapshot) window.claude.hot.snapshot(() => ({ names: ta.value, view: view, layout: layout, province: province })); } catch (e) {}
 }
 function start(d) {
   let saved = null;
   try { saved = localStorage.getItem(KEY); } catch (e) {}
+  if (OLD_EXAMPLES.includes(saved)) saved = null;      // the example names of an earlier version: start with the current example. A box the person emptied stays empty.
   ta.value = d && typeof d.names === 'string' ? d.names : saved !== null ? saved : EXAMPLE;
+  startNamesBox();
   try { view = (d && typeof d.view === 'string' ? d.view : localStorage.getItem(VIEW_KEY)) || 'card'; } catch (e) {}
+  let kept = d && d.layout;
+  try { kept = kept || localStorage.getItem(LAYOUT_KEY); } catch (e) {}
+  layout = kept === 'grid' || kept === 'list' ? kept : window.matchMedia('(max-width:560px)').matches ? 'list' : 'grid';      // until one is chosen, a phone starts with one column
+  syncLayout();
 
+  try { designs = cleanDesigns(JSON.parse(localStorage.getItem(DESIGN_KEY) || '{}')); } catch (e) {}
+  picsReady = loadPics();
+  let place = d && d.province;
+  try { place = place || localStorage.getItem(PROVINCE_KEY); } catch (e) {}
+  if (PROVINCES.some(p => p.id === place)) province = place;
   buildGallery();
+  syncProvince();
+  fillFontMenu();
+  ownReady = loadOwnFonts();
 
-  let timer;
-  ta.addEventListener('input', function () { remember(); clearTimeout(timer); timer = setTimeout(refreshEditor, 140); });
   document.addEventListener('click', function (e) {
+    const d = e.target.closest && e.target.closest('[data-design]');      // "Edit template" on a gallery tile opens that template ready for editing
+    if (d) { go(d.dataset.design); setDesigning(true); return; }
     const a = e.target.closest && e.target.closest('[data-go]');
     if (a && !e.metaKey && !e.ctrlKey && !e.shiftKey) { e.preventDefault(); go(a.dataset.go); }
   });
@@ -932,9 +1955,69 @@ function start(d) {
     const b = e.target.closest && e.target.closest('button');
     if (b) setView(b.dataset.view);
   });
+  $('layouts').addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('button');
+    if (b) setLayout(b.dataset.layout);
+  });
+  $('provinces').addEventListener('click', function (e) {
+    const b = e.target.closest && e.target.closest('button');
+    if (b) setProvince(b.dataset.province);
+  });
+  $('edit-design').addEventListener('click', function () { setDesigning(true); });
+  $('done-design').addEventListener('click', function () { setDesigning(false); });
+  $('zoom').addEventListener('click', function () { zoomStage(!$('stage').parentNode.classList.contains('zoomed')); });
+  $('undo').addEventListener('click', undo);
+  $('redo').addEventListener('click', redo);
+  $('reset-layout').addEventListener('click', resetLayout);
+  $('reset-design').addEventListener('click', resetDesign);
+  document.addEventListener('keydown', function (e) {      // Ctrl or ⌘ + Z undoes; with Shift, or Ctrl + Y, it redoes. The names box keeps its own undo.
+    if (!designing || e.altKey || e.target === ta || !(e.metaKey || e.ctrlKey)) return;
+    const k = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code === 'KeyZ' ? 'z' : e.code === 'KeyY' ? 'y' : '';      // a Khmer keyboard sends a Khmer letter, so the key's place is used
+    const back = k === 'z' && !e.shiftKey, forward = (k === 'z' && e.shiftKey) || (k === 'y' && e.ctrlKey && !e.metaKey);
+    if (!back && !forward) return;
+    e.preventDefault();
+    if (back) undo(); else redo();
+  });
+  $('el-smaller').addEventListener('click', function () { resize(1 / 1.06); });
+  $('el-bigger').addEventListener('click', function () { resize(1.06); });
+  $('el-remove').addEventListener('click', removePicked);
+  $('add-text').addEventListener('click', addText);
+  $('add-line').addEventListener('click', addLine);
+  $('add-pic').addEventListener('click', function () { $('pic-file').click(); });
+  $('pic-file').addEventListener('change', function () { addPicture(this.files && this.files[0]); this.value = ''; });
+  $('el-copy').addEventListener('click', copyPicked);
+  $('el-front').addEventListener('click', function () { pile(true); });
+  $('el-back').addEventListener('click', function () { pile(false); });
+  $('el-bold').addEventListener('click', function () { setLook('bold', this.getAttribute('aria-pressed') !== 'true'); });
+  $('el-font').addEventListener('change', function () {
+    const v = this.value;
+    if (v !== '+' && v !== '-') { setLook('font', v || null); return; }
+    syncTools();      // back to the line's font
+    if (v === '+') $('font-file').click(); else removeFont(this.value);
+  });
+  $('add-font').addEventListener('click', function () { $('font-file').click(); });
+  $('font-file').addEventListener('change', function () { const files = Array.from(this.files || []); this.value = ''; addFonts(files); });
+  $('el-colour').addEventListener('input', function () { setLook('fill', this.value, true); });
+  $('el-colour').addEventListener('change', function () { tinting = false; });
+  $('inline').addEventListener('input', function () { retype(this.value); });
+  $('inline').addEventListener('blur', function () { endInline(); });
+  document.addEventListener('keydown', keys);
+  $('el-text').addEventListener('input', function () { retype(this.value); });
+  $('el-text').addEventListener('blur', function () { typing = false; });
+  const ov = $('overlay');
+  ov.addEventListener('pointerdown', startDrag);
+  ov.addEventListener('pointermove', moveDrag);
+  ov.addEventListener('pointerup', endDrag);
+  ov.addEventListener('pointercancel', endDrag);
+  ov.addEventListener('keydown', nudge);
+  ov.addEventListener('focusin', function (e) { const h = e.target.closest && e.target.closest('.h'); if (h && !drag) pick(h.dataset.id); });
+  ov.addEventListener('dblclick', function (e) { if (e.target.closest && e.target.closest('.h')) startInline(); });
+  let sizing;
+  addEventListener('resize', function () { clearTimeout(sizing); sizing = setTimeout(drawStage, 150); });
   $('save-all').addEventListener('click', saveAll);
   $('print').addEventListener('click', printAll);
   addEventListener('hashchange', () => show(location.hash.slice(1)));
+  addEventListener('storage', follow);
 
   if (hosted) {
     window.claude.use('downloads').then(function (d) {
@@ -948,7 +2031,7 @@ function start(d) {
 
   remember();
   show(location.hash.slice(1));
-  assetsReady.then(function () { if (current) { syncView(current); drawSheet(true); } else drawTiles(); });
+  Promise.all([assetsReady, picsReady, ownReady]).then(function () { rev++; if (current) { syncView(current); drawSheet(true); drawStage(); } else drawTiles(); });
 }
 
 if (window.claude && window.claude.hot && window.claude.hot.ready) window.claude.hot.ready(start);

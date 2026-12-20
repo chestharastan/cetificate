@@ -78,7 +78,7 @@ window.NTM_DATA['khmer-certificate-minimal'] = {
     },
     {
       "id": "course",
-      "text": "«ការគ្រប់គ្រង និងគណនេយ្យសម្រាប់អាជីវកម្មកសិកម្ម»",
+      "text": "«មូលដ្ឋានគ្រឹះគណនេយ្យ និងកម្មវិធី QuickBooks»",
       "x": 742.5,
       "y": 627,
       "anchor": "middle",
@@ -90,7 +90,7 @@ window.NTM_DATA['khmer-certificate-minimal'] = {
     },
     {
       "id": "dates",
-      "text": "វគ្គបណ្តុះបណ្តាលនេះមានរយៈពេល ៣ ថ្ងៃ ចាប់ពីថ្ងៃទី១៧ ដល់ថ្ងៃទី១៩ ខែធ្នូ ឆ្នាំ២០២៦",
+      "text": "វគ្គបណ្តុះបណ្តាលនេះមានរយៈពេល ៣ ថ្ងៃ ចាប់ពីថ្ងៃទី២១ ដល់ថ្ងៃទី២៣ ខែធ្នូ ឆ្នាំ២០២៦",
       "x": 742.5,
       "y": 711,
       "anchor": "middle",
@@ -114,7 +114,7 @@ window.NTM_DATA['khmer-certificate-minimal'] = {
     },
     {
       "id": "issued",
-      "text": "ថ្ងៃទី១៩ ខែធ្នូ ឆ្នាំ២០២៦",
+      "text": "ថ្ងៃទី២៣ ខែធ្នូ ឆ្នាំ២០២៦",
       "x": 184,
       "y": 901,
       "anchor": "start",
